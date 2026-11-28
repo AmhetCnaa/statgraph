@@ -9,8 +9,12 @@ import { ChessView } from './engines/chess/ChessView';
 import type { ChessAnalysisResult } from './engines/chess/types';
 import { GitHubView } from './engines/github/GitHubView';
 import type { GitHubAnalysisResult } from './engines/github/types';
+import { GoodreadsView } from './engines/goodreads/GoodreadsView';
+import type { GoodreadsAnalysisResult } from './engines/goodreads/types';
 import { LetterboxdView } from './engines/letterboxd/LetterboxdView';
 import type { LetterboxdAnalysisResult } from './engines/letterboxd/types';
+import { LichessView } from './engines/lichess/LichessView';
+import type { LichessAnalysisResult } from './engines/lichess/types';
 import { COPY, type Lang } from './i18n';
 import type { ModuleId, PosterPayload } from './types/studio';
 
@@ -19,7 +23,12 @@ function readInitialUrlParams(): { module: ModuleId; user?: string } {
   const rawModule = params.get('module');
   const user = params.get('user')?.trim() || undefined;
   const module: ModuleId =
-    rawModule === 'letterboxd' || rawModule === 'github' ? rawModule : 'chess';
+    rawModule === 'letterboxd' ||
+    rawModule === 'github' ||
+    rawModule === 'lichess' ||
+    rawModule === 'goodreads'
+      ? rawModule
+      : 'chess';
   return { module, user };
 }
 
@@ -168,6 +177,79 @@ function buildGitHubPoster(data: GitHubAnalysisResult): PosterPayload {
   };
 }
 
+function buildLichessPoster(data: LichessAnalysisResult): PosterPayload {
+  const maxG = Math.max(1, ...data.perfs.map((p) => p.games));
+  const peak = [...data.perfs].sort((a, b) => b.rating - a.rating)[0];
+  return {
+    module: 'lichess',
+    eyebrow: 'LICHESS.ORG // ARCHIVE REPORT',
+    title: data.username,
+    subtitle: `${data.totalGames.toLocaleString()} games · ${data.playTimeHours}h played`,
+    periodLabel: `SINCE ${data.createdAtYear}`,
+    heroLabel: peak ? `PEAK (${peak.mode.toUpperCase()})` : 'WIN RATE',
+    heroValue: peak ? String(peak.rating) : `${data.winRate.toFixed(1)}%`,
+    heroMeta: `${data.winRate.toFixed(1)}% WIN`,
+    metrics: [
+      { label: 'PUZZLE', value: data.puzzleRating ? String(data.puzzleRating) : '—' },
+      { label: 'HOURS', value: `${data.playTimeHours}h` },
+      { label: 'GAMES', value: String(data.totalGames) },
+    ],
+    barsTitle: 'MODE RATINGS',
+    bars: data.perfs.map((p, idx) => ({
+      label: p.mode,
+      value: p.games,
+      maxValue: maxG,
+      displayValue: `${p.rating} Elo`,
+      accent: idx === 0,
+    })),
+    dnaBarsTitle: 'LICHESS DNA (5-AXIS)',
+    dnaBars: data.dna.map((a, idx) => ({
+      label: a.label,
+      value: a.score,
+      maxValue: 100,
+      displayValue: `${a.score}/100`,
+      accent: idx === 0,
+    })),
+    footnote: `LICHESS.ORG/@/${data.username.toUpperCase()}`,
+  };
+}
+
+function buildGoodreadsPoster(data: GoodreadsAnalysisResult): PosterPayload {
+  const maxA = Math.max(1, ...data.topAuthors.map((a) => a.count));
+  return {
+    module: 'goodreads',
+    eyebrow: 'GOODREADS // READING MONOGRAPH',
+    title: data.isDemo ? 'Kitaplık Arşivi' : 'Reading Profile',
+    subtitle: `${data.totalBooksRead} books · ${data.totalPages.toLocaleString()} pages`,
+    periodLabel: data.topYear?.year ?? 'LIBRARY',
+    heroLabel: 'AVERAGE RATING',
+    heroValue: data.averageRating !== null ? data.averageRating.toFixed(2) : '—',
+    heroMeta: `${data.fiveStarCount} × 5★`,
+    metrics: [
+      { label: 'BOOKS', value: String(data.totalBooksRead) },
+      { label: 'PAGES', value: data.totalPages.toLocaleString() },
+      { label: 'AVG PG', value: data.avgPages ? String(data.avgPages) : '—' },
+    ],
+    barsTitle: 'TOP AUTHORS',
+    bars: data.topAuthors.map((a, idx) => ({
+      label: a.author,
+      value: a.count,
+      maxValue: maxA,
+      displayValue: `${a.count} books`,
+      accent: idx === 0,
+    })),
+    dnaBarsTitle: 'READING DNA (5-AXIS)',
+    dnaBars: data.dna.map((a, idx) => ({
+      label: a.label,
+      value: a.score,
+      maxValue: 100,
+      displayValue: `${a.score}/100`,
+      accent: idx === 0,
+    })),
+    footnote: 'STATGRAPH STUDIO',
+  };
+}
+
 export default function App() {
   const initial = useMemo(() => readInitialUrlParams(), []);
   const [showSplash, setShowSplash] = useState(!initial.user);
@@ -190,21 +272,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
   const [chessData, setChessData] = useState<ChessAnalysisResult | null>(null);
+  const [lichessData, setLichessData] = useState<LichessAnalysisResult | null>(null);
   const [letterboxdData, setLetterboxdData] =
     useState<LetterboxdAnalysisResult | null>(null);
+  const [goodreadsData, setGoodreadsData] = useState<GoodreadsAnalysisResult | null>(null);
   const [githubData, setGithubData] = useState<GitHubAnalysisResult | null>(null);
 
   const t = COPY[lang];
 
   const posterPayload = useMemo<PosterPayload | null>(() => {
-    if (activeModule === 'chess') {
-      return chessData ? buildChessPoster(chessData) : null;
-    }
-    if (activeModule === 'letterboxd') {
-      return letterboxdData ? buildLetterboxdPoster(letterboxdData) : null;
-    }
+    if (activeModule === 'chess') return chessData ? buildChessPoster(chessData) : null;
+    if (activeModule === 'lichess') return lichessData ? buildLichessPoster(lichessData) : null;
+    if (activeModule === 'letterboxd') return letterboxdData ? buildLetterboxdPoster(letterboxdData) : null;
+    if (activeModule === 'goodreads') return goodreadsData ? buildGoodreadsPoster(goodreadsData) : null;
     return githubData ? buildGitHubPoster(githubData) : null;
-  }, [activeModule, chessData, letterboxdData, githubData]);
+  }, [activeModule, chessData, lichessData, letterboxdData, goodreadsData, githubData]);
 
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100">
@@ -253,12 +335,25 @@ export default function App() {
                 lang={lang}
                 initialUsername={initial.module === 'chess' ? initial.user : undefined}
               />
+            ) : activeModule === 'lichess' ? (
+              <LichessView
+                data={lichessData}
+                onResult={setLichessData}
+                lang={lang}
+                initialUsername={initial.module === 'lichess' ? initial.user : undefined}
+              />
             ) : activeModule === 'letterboxd' ? (
               <LetterboxdView
                 data={letterboxdData}
                 onResult={setLetterboxdData}
                 lang={lang}
                 initialUsername={initial.module === 'letterboxd' ? initial.user : undefined}
+              />
+            ) : activeModule === 'goodreads' ? (
+              <GoodreadsView
+                data={goodreadsData}
+                onResult={setGoodreadsData}
+                lang={lang}
               />
             ) : (
               <GitHubView

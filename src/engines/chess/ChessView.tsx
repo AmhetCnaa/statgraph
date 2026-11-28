@@ -423,6 +423,43 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div key="chess-overview" className="animate-view-enter space-y-6">
+          {/* Weekly Digest Banner */}
+          <section className="studio-card flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+            <div>
+              <span className="font-mono text-[10px] tracking-[0.12em] text-zinc-500">
+                {lang === 'tr' ? 'HAFTALIK ÖZET · SON 7 GÜN' : 'WEEKLY DIGEST · LAST 7 DAYS'}
+              </span>
+              <div className="mt-1 text-[14px] font-medium text-zinc-100 tabular">
+                {data.weeklyDigest.games > 0
+                  ? `${data.weeklyDigest.games} ${t.games} · ${data.weeklyDigest.wins}G / ${data.weeklyDigest.draws}B / ${data.weeklyDigest.losses}M`
+                  : lang === 'tr'
+                    ? 'Son 7 günde oyun kaydı yok'
+                    : 'No games in the last 7 days'}
+              </div>
+            </div>
+            {data.weeklyDigest.games > 0 && (
+              <div className="flex items-center gap-3 font-mono text-[12px] tabular">
+                <span className="rounded-full bg-white/[0.05] px-3 py-1 text-zinc-200">
+                  %{data.weeklyDigest.winRate.toFixed(0)} WIN
+                </span>
+                {data.weeklyDigest.ratingDelta !== null && (
+                  <span
+                    className={`rounded-full px-3 py-1 font-medium ${
+                      data.weeklyDigest.ratingDelta >= 0
+                        ? 'bg-emerald-500/10 text-emerald-400'
+                        : 'bg-rose-500/10 text-rose-400'
+                    }`}
+                  >
+                    {data.weeklyDigest.ratingDelta >= 0
+                      ? `+${data.weeklyDigest.ratingDelta}`
+                      : data.weeklyDigest.ratingDelta}{' '}
+                    Elo
+                  </span>
+                )}
+              </div>
+            )}
+          </section>
+
           {/* 1. Elo & Mode Cards */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {data.modes.map((m) => (

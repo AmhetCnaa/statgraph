@@ -1,4 +1,4 @@
-import { Code2, Film, Layers, Menu, Swords } from 'lucide-react';
+import { BookOpen, Code2, Crown, Film, Layers, Menu, Swords } from 'lucide-react';
 import type { Lang } from '../i18n';
 import type { ModuleId } from '../types/studio';
 
@@ -13,6 +13,14 @@ interface HeaderProps {
   onSelectMobileView: (view: 'report' | 'poster') => void;
 }
 
+const MODULES: { id: ModuleId; label: string; short: string; icon: typeof Swords }[] = [
+  { id: 'chess', label: 'Chess.com', short: 'Chess', icon: Swords },
+  { id: 'lichess', label: 'Lichess', short: 'Lichess', icon: Crown },
+  { id: 'letterboxd', label: 'Letterboxd', short: 'Film', icon: Film },
+  { id: 'goodreads', label: 'Goodreads', short: 'Kitap', icon: BookOpen },
+  { id: 'github', label: 'GitHub', short: 'GitHub', icon: Code2 },
+];
+
 export function Header({
   activeModule,
   onSelectModule,
@@ -23,12 +31,10 @@ export function Header({
   mobileView,
   onSelectMobileView,
 }: HeaderProps) {
-  const pillTransform =
-    activeModule === 'chess'
-      ? 'translate-x-0'
-      : activeModule === 'letterboxd'
-        ? 'translate-x-full'
-        : 'translate-x-[200%]';
+  const activeIdx = Math.max(
+    0,
+    MODULES.findIndex((m) => m.id === activeModule)
+  );
 
   return (
     <>
@@ -43,57 +49,40 @@ export function Header({
               <span className="text-[13.5px] font-semibold tracking-[0.08em] text-zinc-100 sm:text-[14px]">
                 STATGRAPH
               </span>
-              <span className="hidden rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
-                v2.0
+              <span className="hidden rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400 xl:inline">
+                v2.5
               </span>
             </div>
           </div>
 
-          {/* Desktop 3-Way Sliding Pill Module Switcher */}
+          {/* Desktop 5-Way Sliding Pill Module Switcher */}
           <nav
             aria-label="Modules"
-            className="relative hidden grid-cols-3 items-center rounded-full border border-white/[0.08] bg-[#111114] p-1 md:grid"
+            className="relative hidden grid-cols-5 items-center rounded-full border border-white/[0.08] bg-[#111114] p-1 md:grid"
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(33.333%-3px)] rounded-full bg-zinc-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${pillTransform}`}
+              style={{ transform: `translateX(${activeIdx * 100}%)` }}
+              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(20%-1.6px)] rounded-full bg-zinc-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
             />
-            <button
-              type="button"
-              onClick={() => onSelectModule('chess')}
-              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-200 ${
-                activeModule === 'chess'
-                  ? 'text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-100'
-              }`}
-            >
-              <Swords className="h-3.5 w-3.5" strokeWidth={1.6} />
-              Chess.com
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectModule('letterboxd')}
-              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-200 ${
-                activeModule === 'letterboxd'
-                  ? 'text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-100'
-              }`}
-            >
-              <Film className="h-3.5 w-3.5" strokeWidth={1.6} />
-              Letterboxd
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectModule('github')}
-              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-200 ${
-                activeModule === 'github'
-                  ? 'text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-100'
-              }`}
-            >
-              <Code2 className="h-3.5 w-3.5" strokeWidth={1.6} />
-              GitHub
-            </button>
+            {MODULES.map((m) => {
+              const Icon = m.icon;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => onSelectModule(m.id)}
+                  className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-medium transition-colors duration-200 ${
+                    activeModule === m.id
+                      ? 'text-zinc-950'
+                      : 'text-zinc-400 hover:text-zinc-100'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
           </nav>
 
           {/* Right Controls */}
@@ -102,7 +91,7 @@ export function Header({
               type="button"
               onClick={onOpenPalette}
               aria-label="Command palette"
-              className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114] px-3 py-1.5 font-mono text-[10.5px] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-100 md:flex"
+              className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114] px-3 py-1.5 font-mono text-[10.5px] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-100 lg:flex"
             >
               <span>⌘K</span>
             </button>
@@ -111,7 +100,7 @@ export function Header({
               type="button"
               onClick={onToggleLang}
               aria-label="Switch language"
-              className="relative grid w-[70px] grid-cols-2 items-center rounded-full border border-white/[0.08] bg-[#111114] p-0.5 font-mono text-[10px] font-medium sm:w-[76px] sm:text-[10.5px]"
+              className="relative grid w-[68px] grid-cols-2 items-center rounded-full border border-white/[0.08] bg-[#111114] p-0.5 font-mono text-[10px] font-medium sm:w-[74px]"
             >
               <span
                 aria-hidden="true"
@@ -147,69 +136,40 @@ export function Header({
         </div>
       </header>
 
-      {/* Mobile Native-App Floating Bottom Dock */}
+      {/* Mobile Native-App Floating Bottom Dock (6 compact items) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-3 bottom-3 left-3 z-40 grid grid-cols-4 items-center gap-1 rounded-2xl border border-white/10 bg-[#111114]/92 p-1.5 backdrop-blur-xl md:hidden"
+        className="fixed right-2.5 bottom-2.5 left-2.5 z-40 grid grid-cols-6 items-center gap-0.5 rounded-2xl border border-white/10 bg-[#111114]/92 p-1 backdrop-blur-xl md:hidden"
       >
-        <button
-          type="button"
-          onClick={() => {
-            onSelectModule('chess');
-            onSelectMobileView('report');
-          }}
-          className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-medium transition-colors ${
-            mobileView === 'report' && activeModule === 'chess'
-              ? 'bg-zinc-100 text-zinc-950'
-              : 'text-zinc-400'
-          }`}
-        >
-          <Swords className="h-4 w-4" strokeWidth={1.7} />
-          <span>Chess</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            onSelectModule('letterboxd');
-            onSelectMobileView('report');
-          }}
-          className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-medium transition-colors ${
-            mobileView === 'report' && activeModule === 'letterboxd'
-              ? 'bg-zinc-100 text-zinc-950'
-              : 'text-zinc-400'
-          }`}
-        >
-          <Film className="h-4 w-4" strokeWidth={1.7} />
-          <span>Film</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            onSelectModule('github');
-            onSelectMobileView('report');
-          }}
-          className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-medium transition-colors ${
-            mobileView === 'report' && activeModule === 'github'
-              ? 'bg-zinc-100 text-zinc-950'
-              : 'text-zinc-400'
-          }`}
-        >
-          <Code2 className="h-4 w-4" strokeWidth={1.7} />
-          <span>GitHub</span>
-        </button>
+        {MODULES.map((m) => {
+          const Icon = m.icon;
+          const active = mobileView === 'report' && activeModule === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => {
+                onSelectModule(m.id);
+                onSelectMobileView('report');
+              }}
+              className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[9.5px] font-medium transition-colors ${
+                active ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>{m.short}</span>
+            </button>
+          );
+        })}
 
         <button
           type="button"
           onClick={() => onSelectMobileView(mobileView === 'poster' ? 'report' : 'poster')}
-          className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-medium transition-colors ${
-            mobileView === 'poster'
-              ? 'bg-zinc-100 text-zinc-950'
-              : 'text-zinc-400'
+          className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[9.5px] font-medium transition-colors ${
+            mobileView === 'poster' ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400'
           }`}
         >
-          <Layers className="h-4 w-4" strokeWidth={1.7} />
+          <Layers className="h-3.5 w-3.5" strokeWidth={1.7} />
           <span>Poster</span>
         </button>
       </nav>

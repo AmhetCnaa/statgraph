@@ -784,6 +784,41 @@ export async function analyzeChessPlayer(
 
   const recentGames = recentGamesAll.slice(-8).reverse();
 
+  // Weekly Digest (Last 7 days)
+  const sevenDaysAgo = Math.floor(Date.now() / 1000) - 7 * 24 * 3600;
+  let wGames = 0;
+  let wWins = 0;
+  let wDraws = 0;
+  let wLosses = 0;
+  let wFirstRating: number | null = null;
+  let wLastRating: number | null = null;
+  for (const g of games) {
+    if (!g.end_time || g.end_time < sevenDaysAgo) continue;
+    const isW = g.white.username.toLowerCase() === username;
+    const isB = g.black.username.toLowerCase() === username;
+    if (!isW && !isB) continue;
+    const side = isW ? g.white : g.black;
+    wGames += 1;
+    if (side.rating > 0) {
+      if (wFirstRating === null) wFirstRating = side.rating;
+      wLastRating = side.rating;
+    }
+    if (side.result === 'win') wWins += 1;
+    else if (DRAW_RESULTS.has(side.result)) wDraws += 1;
+    else wLosses += 1;
+  }
+  const weeklyDigest = {
+    games: wGames,
+    wins: wWins,
+    draws: wDraws,
+    losses: wLosses,
+    winRate: wGames > 0 ? Math.round((wWins / wGames) * 1000) / 10 : 0,
+    ratingDelta:
+      wFirstRating !== null && wLastRating !== null && wGames >= 2
+        ? wLastRating - wFirstRating
+        : null,
+  };
+
   const allOpenings: OpeningStat[] = Array.from(openingMap.values()).map((o) => ({
     ...o,
     winRate: o.games > 0 ? Math.round((o.wins / o.games) * 1000) / 10 : 0,
@@ -862,5 +897,6 @@ export async function analyzeChessPlayer(
     records,
     dna,
     combat,
+    weeklyDigest,
   };
 }

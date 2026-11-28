@@ -163,6 +163,15 @@ export interface PgnCombatStats {
   blackAvgMoves: number | null;
 }
 
+export interface WeeklyDigestStat {
+  games: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  winRate: number;
+  ratingDelta: number | null;
+}
+
 export interface ChessAnalysisResult {
   username: string;
   displayName: string;
@@ -211,4 +220,5 @@ export interface ChessAnalysisResult {
   records: ChessRecords;
   dna: ChessDnaAxis[];
   combat: PgnCombatStats;
+  weeklyDigest: WeeklyDigestStat;
 }
