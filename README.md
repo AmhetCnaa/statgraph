@@ -1,23 +1,15 @@
 <div align="center">
 
+<img src="./assets/banner.svg" alt="STATGRAPH Banner" width="100%" />
+
 <br />
-
-# S T A T G R A P H
-
-**Personal Data & Aesthetic Analytics Studio**
-
-Turn your **Chess.com**, **Letterboxd**, and **GitHub** activity into 5-axis DNA profiles,  
-deep telemetry dashboards, and lossless **3× PNG** editorial posters — 100% client-side.
-
 <br />
 
 [![Live App](https://img.shields.io/badge/WEB_APP-statgraph.pages.dev-09090B?style=for-the-badge&logo=cloudflarepages&logoColor=F4F4F5)](https://statgraph.pages.dev)
 &nbsp;
 [![Android APK](https://img.shields.io/badge/ANDROID-Download_APK-34D399?style=for-the-badge&logo=android&logoColor=09090B)](https://github.com/AmhetCnaa/statgraph/raw/main/releases/statgraph.apk)
-
-<br />
-
-`React 19` · `TypeScript` · `Tailwind CSS v4` · `Capacitor Android` · `Cloudflare Pages`
+&nbsp;
+[![TR / EN](https://img.shields.io/badge/LANG-TR_%7C_EN-18181C?style=for-the-badge)](https://statgraph.pages.dev)
 
 <br />
 
@@ -25,54 +17,88 @@ deep telemetry dashboards, and lossless **3× PNG** editorial posters — 100% c
 
 ---
 
-## Why STATGRAPH?
+## Overview
 
-Most profile trackers stop at surface-level counters. **STATGRAPH** parses raw PGN archives, full Letterboxd exports, and GitHub repositories directly in your browser to uncover behavioral patterns, streaks, and DNA scores — wrapped in a calm, monochrome studio interface.
+**STATGRAPH** is a zero-server, 100% client-side personal analytics and editorial poster studio.  
+Instead of showing surface-level counters, it parses raw **Chess.com PGN archives**, **Letterboxd ZIP/CSV exports**, and **GitHub repositories** directly in your browser to reveal 5-axis DNA profiles, behavioral patterns, and lossless **3× PNG** posters.
 
-- **Zero-Server Privacy** — Your ZIP/CSV archives and API payloads never touch a database.
-- **Bilingual by Design** — Instant sliding **TR / EN** language switch across the entire app.
-- **Desktop & Mobile Native Feel** — `⌘K / Ctrl+K` command palette on desktop, floating bottom dock on mobile, plus an installable Android APK.
-- **Shareable Links** — Open any profile directly via URL parameters (`?module=chess&user=amhetcna`).
-
----
-
-## Modules at a Glance
-
-| Module | Data Source | Signature Insights |
-| :--- | :--- | :--- |
-| **Chess.com** | Public API (Last 3 Months PGN) | Elo sparkline, 5-Axis Player DNA, Tilt & Momentum, Castling & Combat chaos, Opening ECO stats, **VS Mode** |
-| **Letterboxd** | Username RSS (~50) or Full `.zip`/`.csv` | Cinephile Archetype, 5-Axis DNA, Classic vs. Modern split, 0.5–5.0 histogram, Decade & Seasonal maps, Streaks |
-| **GitHub** | Public REST API | Star & Fork impact, Language breakdown, 5-Axis Developer DNA, Top repositories |
-| **Poster Studio** | Live Client Renderer (`3×`) | `4:5` Editorial Poster & `9:16` Story · *Obsidian*, *Paper*, *Noir* themes · **PNG**, **JSON**, **Markdown** export |
-
-<details>
-<summary><strong>Explore the full list of computed metrics</strong></summary>
-
-<br />
-
-- **Chess.com Telemetry:** Bullet/Blitz/Rapid current & peak Elo, net 3-month Elo delta, best victory, biggest & worst Elo upset, longest win/loss streaks, average accuracy & peak accuracy, average moves (White vs. Black), captures & checks per game, opponent Elo brackets (`-50` / `±50` / `+50`), game length grit (`<20` / `20–40` / `40+`), time-of-day & day-of-week win rates, White & Black 1st-move repertoires, head-to-head rivals, and an 8-game log.
-- **Letterboxd Telemetry:** Total films, average/median/mode rating, standard deviation (`σ`), half-star usage %, `4.0★+` vs. `2.0★-` ratios, average release year & film age, archive year span, estimated watch hours, longest consecutive-day streak, binge day record, yearly/seasonal/weekly rhythm, and top/lowest rated picks.
-- **GitHub Telemetry:** Public repos, total stars & forks, followers, account age, language distribution, top 5 starred repos, and 5-axis Developer DNA.
-
-</details>
+| Pillar | What It Means |
+| :--- | :--- |
+| **Zero-Server Privacy** | ZIP/CSV files and API responses are parsed in browser memory — nothing is stored. |
+| **Deep Telemetry** | 30+ computed metrics across chess, cinema, and open-source coding. |
+| **Poster Studio** | Export `4:5` Editorial Posters or `9:16` Stories in *Obsidian*, *Paper*, or *Noir* (`3× PNG`, `JSON`, `Markdown`). |
+| **Native Experience** | Sliding **TR / EN** toggle, `⌘K / Ctrl+K` Command Palette, shareable URLs, mobile bottom dock, and an Android APK. |
 
 ---
 
-## Architecture
+## Data Flow Architecture
 
-```text
-statgraph/
-├── functions/api/letterboxd.ts   # Cloudflare Pages Function (RSS CORS proxy)
-├── releases/statgraph.apk        # Pre-built Android APK (Capacitor)
-└── src/
-    ├── components/               # Header, Mobile Dock, PosterStudio, CommandPalette, SideDrawer, SplashScreen
-    ├── engines/
-    │   ├── chess/                # Chess.com API, PGN parser, DNA & VS Mode
-    │   ├── letterboxd/           # JSZip/PapaParse/RSS parsers & Cinephile DNA
-    │   └── github/               # GitHub REST engine & Developer DNA
-    ├── i18n.ts                   # TR / EN dictionary
-    └── types/studio.ts           # Shared Poster Studio contracts
+```mermaid
+flowchart LR
+    A[Chess.com Public API] -->|Last 3 Mo PGN| E[Client-Side Engines]
+    B[Letterboxd ZIP / CSV / RSS] -->|JSZip + PapaParse| E
+    C[GitHub REST API] -->|Repos + Languages| E
+
+    E --> F[5-Axis DNA & Telemetry]
+    F --> G[Interactive Dashboard]
+    F --> H[Poster Studio]
+
+    H --> I[3x Lossless PNG]
+    H --> J[JSON / Markdown]
 ```
+
+---
+
+## Feature Breakdown
+
+<table>
+  <tr>
+    <td valign="top" width="33%">
+      <h3>Chess.com Engine</h3>
+      <ul>
+        <li>Bullet / Blitz / Rapid Elo &amp; 3-month SVG sparkline</li>
+        <li><strong>5-Axis Player DNA</strong> (Aggression, Endgame, Clock, Giant Killer, Resilience)</li>
+        <li><strong>VS Mode</strong> side-by-side player comparison</li>
+        <li>Tilt &amp; Momentum (after-win vs. after-loss %)</li>
+        <li>Castling preference, captures &amp; checks per game</li>
+        <li>White &amp; Black 1st-move repertoires + ECO openings</li>
+        <li>Opponent Elo brackets, game length grit &amp; 8-game log</li>
+      </ul>
+    </td>
+    <td valign="top" width="33%">
+      <h3>Letterboxd Engine</h3>
+      <ul>
+        <li>Instant username lookup via RSS (~50 films)</li>
+        <li>Full local <code>.zip</code> / <code>.csv</code> archive parser</li>
+        <li><strong>Cinephile Archetype</strong> &amp; <strong>5-Axis DNA</strong></li>
+        <li>Classic (&lt;2000) vs. Modern (2000+) balance</li>
+        <li>0.5–5.0 histogram, median, mode &amp; std dev (<code>σ</code>)</li>
+        <li>Decade, Seasonal, Yearly &amp; Weekly rhythm</li>
+        <li>Watch hours, longest streak &amp; binge day record</li>
+      </ul>
+    </td>
+    <td valign="top" width="33%">
+      <h3>GitHub &amp; Studio</h3>
+      <ul>
+        <li>Total stars, forks, followers &amp; public repos</li>
+        <li>Language distribution across original repos</li>
+        <li><strong>5-Axis Developer DNA</strong></li>
+        <li>Top 5 starred repository showcase</li>
+        <li><strong>Poster Studio:</strong> <code>4:5</code> &amp; <code>9:16</code> formats</li>
+        <li>Switchable <strong>Summary</strong> / <strong>5-Axis DNA</strong> poster view</li>
+        <li>Direct <code>3× PNG</code>, <code>JSON</code> &amp; <code>.md</code> exports</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Android App
+
+Install STATGRAPH directly on your Android device with the pre-built Capacitor APK:
+
+👉 **[Download `releases/statgraph.apk`](https://github.com/AmhetCnaa/statgraph/raw/main/releases/statgraph.apk)**
 
 ---
 
@@ -85,7 +111,7 @@ npm install
 npm run dev
 ```
 
-Build for production (Cloudflare Pages):
+Build for Cloudflare Pages (`dist/` + `functions/api/letterboxd.ts`):
 
 ```bash
 npm run build
