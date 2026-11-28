@@ -104,7 +104,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
-      link.download = `statgraphia-${payload.module}-${safeTitle || 'report'}-${format.replace(':', 'x')}.png`;
+      link.download = `statgraph-${payload.module}-${safeTitle || 'report'}-${format.replace(':', 'x')}.png`;
       link.href = dataUrl;
       link.click();
       setExported(true);
@@ -122,7 +122,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `statgraphia-${payload.module}-report.json`;
+    a.download = `statgraph-${payload.module}-report.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -141,13 +141,13 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
       `## ${payload.barsTitle}`,
       ...payload.bars.map((b) => `- ${b.label}: ${b.displayValue}`),
       '',
-      `_${payload.footnote} · STATGRAPHIA // DATA STUDIO_`,
+      `_${payload.footnote} · STATGRAPH // DATA STUDIO_`,
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `statgraphia-${payload.module}-report.md`;
+    a.download = `statgraph-${payload.module}-report.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -442,7 +442,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
                   style={{ color: palette.muted }}
                   className="font-mono text-[8px] tracking-[0.14em]"
                 >
-                  STATGRAPHIA // DATA STUDIO
+                  STATGRAPH // DATA STUDIO
                 </span>
               </div>
             </div>

@@ -14,7 +14,7 @@ export const COPY = {
     faqHeading: 'Sıkça Sorulan Sorular',
     followDev: 'Geliştiriciyi Takip Et',
     followDevSub: 'Instagram üzerinden yeni güncellemeleri takip edin',
-    footerLeft: 'STATGRAPHIA — Veri & Estetik Analiz Stüdyosu',
+    footerLeft: 'STATGRAPH — Veri & Estetik Analiz Stüdyosu',
     footerFollow: 'Geliştiriciyi takip et:',
     faqs: [
       {
@@ -133,7 +133,7 @@ export const COPY = {
     faqHeading: 'Frequently Asked Questions',
     followDev: 'Follow the Developer',
     followDevSub: 'Follow @amhetcna on Instagram for updates',
-    footerLeft: 'STATGRAPHIA — Data & Aesthetic Analytics Studio',
+    footerLeft: 'STATGRAPH — Data & Aesthetic Analytics Studio',
     footerFollow: 'Follow developer:',
     faqs: [
       {

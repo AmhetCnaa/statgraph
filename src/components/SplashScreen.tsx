@@ -33,7 +33,7 @@ export function SplashScreen({ lang, onFinish }: SplashScreenProps) {
           <span className="h-3 w-3 rounded-full bg-zinc-100" />
         </div>
         <h1 className="text-[28px] font-semibold tracking-[0.22em] text-zinc-100 sm:text-[34px]">
-          STATGRAPHIA
+          STATGRAPH
         </h1>
         <p className="mt-2 font-mono text-[11px] tracking-[0.18em] text-zinc-500">
           {COPY[lang].splashTag}

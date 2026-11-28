@@ -20,7 +20,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
     const rssUrl = `https://letterboxd.com/${encodeURIComponent(rawUsername)}/rss/`;
     const upstream = await fetch(rssUrl, {
       headers: {
-        'User-Agent': 'StatgraphiaStudio/1.0 (+https://statgraphia.com)',
+        'User-Agent': 'StatgraphStudio/1.0 (+https://statgraph.app)',
         Accept: 'application/rss+xml, application/xml, text/xml',
       },
     });
