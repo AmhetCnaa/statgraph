@@ -9,7 +9,7 @@ import {
   Star,
 } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
-import type { Lang } from '../../i18n';
+import { trLabel, type Lang } from '../../i18n';
 import { analyzeGitHubUser } from './githubEngine';
 import type { GitHubAnalysisResult } from './types';
 
@@ -255,9 +255,9 @@ export function GitHubView({ data, onResult, lang, initialUsername }: GitHubView
                 {data.dna.map((axis) => (
                   <div key={axis.label} className="space-y-1">
                     <div className="flex items-center justify-between text-[12px]">
-                      <span className="font-medium text-zinc-200">{axis.label}</span>
+                      <span className="font-medium text-zinc-200">{trLabel(axis.label, lang)}</span>
                       <span className="font-mono text-[11px] text-zinc-400 tabular">
-                        {axis.detail} · <strong className="text-zinc-100">{axis.score}</strong>
+                        {trLabel(axis.detail, lang)} · <strong className="text-zinc-100">{axis.score}</strong>
                       </span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">

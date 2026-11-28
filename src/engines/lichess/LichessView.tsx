@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowUpRight, Check, Link2, Search } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
-import type { Lang } from '../../i18n';
+import { trLabel, type Lang } from '../../i18n';
 import { analyzeLichessPlayer } from './lichessEngine';
 import type { LichessAnalysisResult } from './types';
 
@@ -187,9 +187,9 @@ export function LichessView({ data, onResult, lang, initialUsername }: LichessVi
                 {data.dna.map((axis) => (
                   <div key={axis.label} className="space-y-1">
                     <div className="flex items-center justify-between text-[12px]">
-                      <span className="font-medium text-zinc-200">{axis.label}</span>
+                      <span className="font-medium text-zinc-200">{trLabel(axis.label, lang)}</span>
                       <span className="font-mono text-[11px] text-zinc-400 tabular">
-                        {axis.detail} · <strong className="text-zinc-100">{axis.score}</strong>
+                        {trLabel(axis.detail, lang)} · <strong className="text-zinc-100">{axis.score}</strong>
                       </span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">

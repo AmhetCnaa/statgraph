@@ -253,7 +253,7 @@ function buildGoodreadsPoster(data: GoodreadsAnalysisResult): PosterPayload {
 export default function App() {
   const initial = useMemo(() => readInitialUrlParams(), []);
   const [showSplash, setShowSplash] = useState(!initial.user);
-  const [lang, setLang] = useState<Lang>('tr');
+  const [lang, setLang] = useState<Lang>('en');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileView, setMobileView] = useState<'report' | 'poster'>('report');

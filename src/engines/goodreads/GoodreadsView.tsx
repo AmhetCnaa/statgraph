@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { AlertCircle, ExternalLink, ShieldCheck, Sparkles, Upload } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
-import type { Lang } from '../../i18n';
+import { trLabel, type Lang } from '../../i18n';
 import { getDemoGoodreadsAnalysis, parseGoodreadsCsv } from './goodreadsEngine';
 import type { GoodreadsAnalysisResult } from './types';
 
@@ -150,7 +150,7 @@ export function GoodreadsView({ data, onResult, lang }: GoodreadsViewProps) {
                 {data.totalPages.toLocaleString()}
               </div>
               <div className="mt-1.5 font-mono text-[10.5px] text-zinc-500 tabular">
-                Ort. {data.avgPages ?? '—'} sf
+                {isTr ? `Ort. ${data.avgPages ?? '—'} sf` : `Avg. ${data.avgPages ?? '—'} pg`}
               </div>
             </div>
             <div className="studio-card p-5">
@@ -165,7 +165,7 @@ export function GoodreadsView({ data, onResult, lang }: GoodreadsViewProps) {
             <div className="studio-card p-5">
               <div className="text-[11.5px] text-zinc-400">{isTr ? 'En Kalın Kitap' : 'Thickest Book'}</div>
               <div className="mt-2 text-[24px] font-semibold leading-none text-zinc-100 tabular">
-                {data.thickestBook ? `${data.thickestBook.pages} sf` : '—'}
+                {data.thickestBook ? `${data.thickestBook.pages} ${isTr ? 'sf' : 'pg'}` : '—'}
               </div>
               <div className="mt-1.5 truncate font-mono text-[10px] text-zinc-500">
                 {data.thickestBook?.title ?? '—'}
@@ -205,9 +205,9 @@ export function GoodreadsView({ data, onResult, lang }: GoodreadsViewProps) {
                 {data.dna.map((axis) => (
                   <div key={axis.label} className="space-y-1">
                     <div className="flex items-center justify-between text-[12px]">
-                      <span className="font-medium text-zinc-200">{axis.label}</span>
+                      <span className="font-medium text-zinc-200">{trLabel(axis.label, lang)}</span>
                       <span className="font-mono text-[11px] text-zinc-400 tabular">
-                        {axis.detail} · <strong className="text-zinc-100">{axis.score}</strong>
+                        {trLabel(axis.detail, lang)} · <strong className="text-zinc-100">{axis.score}</strong>
                       </span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">

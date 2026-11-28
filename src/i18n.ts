@@ -1,5 +1,61 @@
 export type Lang = 'tr' | 'en';
 
+const EN_DYNAMIC_MAP: Record<string, string> = {
+  // Chess DNA
+  Agresiflik: 'Aggression',
+  'Oyun Sonu Gücü': 'Endgame Grit',
+  'Zaman Yönetimi': 'Clock Control',
+  'Dev Katili': 'Giant Killer',
+  'Mental Direnç': 'Mental Resilience',
+  // Lichess DNA
+  'Reyting Gücü': 'Rating Power',
+  'Kazanma Verimi': 'Win Efficiency',
+  'Taktik (Puzzle)': 'Tactics (Puzzle)',
+  'Form İvmesi': 'Form Momentum',
+  Tecrübe: 'Experience',
+  // Letterboxd DNA
+  Seçicilik: 'Selectivity',
+  'Klasik Derinlik': 'Classic Depth',
+  'Dönem Çeşitliliği': 'Decade Spread',
+  'Puan İstikrarı': 'Rating Consistency',
+  'Başyapıt Tutkusu': 'Masterpiece Passion',
+  // Goodreads DNA
+  'Okuma Hacmi': 'Reading Volume',
+  'Sayfa Derinliği': 'Page Depth',
+  'Klasik Bağlılığı': 'Classic Affinity',
+  'Yazar Sadakati': 'Author Loyalty',
+  // GitHub DNA
+  'Açık Kaynak Etkisi': 'Open Source Impact',
+  Üretkenlik: 'Productivity',
+  'Dil Çeşitliliği': 'Language Diversity',
+  Topluluk: 'Community',
+  Kıdem: 'Tenure',
+  // Colors & Common
+  Beyaz: 'White',
+  Siyah: 'Black',
+};
+
+export function trLabel(text: string, lang: Lang): string {
+  if (lang === 'tr') return text;
+  if (EN_DYNAMIC_MAP[text]) return EN_DYNAMIC_MAP[text];
+  return text
+    .replace(/\bOrt\.\s*/g, 'Avg. ')
+    .replace(/\bsf\b/g, 'pg')
+    .replace(/\bkitap\b/g, 'books')
+    .replace(/\boyun\b/g, 'games')
+    .replace(/\bhamle\b/g, 'moves')
+    .replace(/\byıldız\b/g, 'stars')
+    .replace(/\btakipçi\b/g, 'followers')
+    .replace(/\bdil\b/g, 'langs')
+    .replace(/\bmat bitişi\b/g, 'mate wins')
+    .replace(/\bsüre kaybı\b/g, 'timeout loss')
+    .replace(/\bKayıp sonrası\b/g, 'After loss')
+    .replace(/\bfarklı on yıl\b/g, 'decades')
+    .replace(/2000 öncesi/g, 'pre-2000')
+    .replace(/’den beri/g, 'joined')
+    .replace(/Puzzle yok/g, 'No puzzles');
+}
+
 export interface FaqItem {
   q: string;
   a: string;
