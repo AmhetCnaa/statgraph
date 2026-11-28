@@ -36,7 +36,7 @@ export function Header({
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-[14px] font-semibold tracking-[0.08em] text-zinc-100">
-              MONOGRAPH
+              STATGRAPHIA
             </span>
             <span className="hidden rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
               v2.0

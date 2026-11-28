@@ -128,7 +128,7 @@ function buildLetterboxdPoster(data: LetterboxdAnalysisResult): PosterPayload {
     })),
     footnote: data.mostProductiveMonth
       ? `PEAK MONTH ${data.mostProductiveMonth.month} (${data.mostProductiveMonth.count})`
-      : 'MONOGRAPH STUDIO',
+      : 'STATGRAPHIA STUDIO',
   };
 }
 
