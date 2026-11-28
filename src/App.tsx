@@ -174,6 +174,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>('tr');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'report' | 'poster'>('report');
   const [activeModule, setActiveModule] = useState<ModuleId>(initial.module);
 
   useEffect(() => {
@@ -233,11 +234,18 @@ export default function App() {
         onToggleLang={() => setLang((prev) => (prev === 'tr' ? 'en' : 'tr'))}
         onOpenDrawer={() => setDrawerOpen(true)}
         onOpenPalette={() => setPaletteOpen(true)}
+        mobileView={mobileView}
+        onSelectMobileView={setMobileView}
       />
 
-      <main className="mx-auto max-w-[1380px] px-5 py-8 sm:px-8 lg:py-12">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          <div key={activeModule} className="animate-view-enter lg:col-span-7 xl:col-span-8">
+      <main className="mx-auto max-w-[1380px] px-4 py-6 pb-24 sm:px-8 md:pb-12 lg:py-12">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          <div
+            key={`${activeModule}-${mobileView}`}
+            className={`animate-view-enter lg:col-span-7 xl:col-span-8 ${
+              mobileView === 'poster' ? 'hidden lg:block' : 'block'
+            }`}
+          >
             {activeModule === 'chess' ? (
               <ChessView
                 data={chessData}
@@ -262,13 +270,17 @@ export default function App() {
             )}
           </div>
 
-          <div className="lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4">
+          <div
+            className={`lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4 ${
+              mobileView === 'poster' ? 'animate-view-enter block' : 'hidden lg:block'
+            }`}
+          >
             <PosterStudio payload={posterPayload} lang={lang} />
           </div>
         </div>
       </main>
 
-      <footer className="mt-16 border-t border-white/[0.06]">
+      <footer className="mt-8 border-t border-white/[0.06] pb-24 md:mt-16 md:pb-0">
         <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-5 py-6 text-[12px] text-zinc-500 sm:px-8">
           <span>{t.footerLeft}</span>
           <div className="flex flex-wrap items-center gap-2">

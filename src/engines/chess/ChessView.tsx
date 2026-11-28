@@ -411,7 +411,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative z-10 rounded-xl py-2 text-[12px] font-medium transition-colors ${
+                className={`relative z-10 truncate rounded-xl px-1 py-2 text-[11px] font-medium transition-colors sm:text-[12px] ${
                   activeTab === tab.id ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-100'
                 }`}
               >

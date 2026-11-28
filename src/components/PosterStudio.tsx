@@ -168,8 +168,8 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
       </div>
 
       {/* Controls */}
-      <div className="grid grid-cols-1 gap-4 border-b border-white/[0.06] p-5">
-        <div className="flex items-center justify-between gap-3">
+      <div className="grid grid-cols-1 gap-3.5 border-b border-white/[0.06] p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[12px] text-zinc-400">{t.format}</span>
           <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#09090B] p-1">
             {FORMAT_OPTIONS.map((opt) => (
