@@ -105,3 +105,59 @@
   transform-origin: left;
   animation: splash-line 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes wrapped-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-stagger-1 {
+  opacity: 0;
+  animation: wrapped-stagger 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+}
+.animate-stagger-2 {
+  opacity: 0;
+  animation: wrapped-stagger 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+.animate-stagger-3 {
+  opacity: 0;
+  animation: wrapped-stagger 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+}
+.animate-stagger-4 {
+  opacity: 0;
+  animation: wrapped-stagger 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-bar-grow {
+  transform-origin: left;
+  animation: bar-grow 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-48%, -52%) scale(1.08);
+  }
+}
+
+.animate-orb-float {
+  animation: orb-float 7s ease-in-out infinite;
+}
