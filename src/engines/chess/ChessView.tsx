@@ -109,17 +109,19 @@ function SegmentedAnatomyBar({
   title,
   items,
   total,
+  gamesWord,
 }: {
   title: string;
   items: OutcomeAnatomyItem[];
   total: number;
+  gamesWord: string;
 }) {
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between">
         <span className="text-[12.5px] font-medium text-zinc-300">{title}</span>
         <span className="font-mono text-[11px] text-zinc-500 tabular">
-          {total} oyun
+          {total} {gamesWord}
         </span>
       </div>
 
@@ -228,10 +230,22 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
     setUsername(trimmed);
     setLoading(true);
     setError(null);
-    setStage('Chess.com API bağlantısı kuruluyor…');
+    setStage(
+      lang === 'tr'
+        ? 'Chess.com API bağlantısı kuruluyor…'
+        : 'Connecting to Chess.com API…'
+    );
 
     try {
-      const result = await analyzeChessPlayer(trimmed, setStage);
+      const result = await analyzeChessPlayer(trimmed, (msg) =>
+        setStage(
+          lang === 'tr'
+            ? msg
+            : msg.includes('arşivi')
+              ? 'Parsing last 3 months game archive…'
+              : 'Fetching profile & rating stats…'
+        )
+      );
       setRecentUsers(saveRecentProfile('chess', result.username));
       onResult(result);
     } catch (err) {
@@ -373,8 +387,8 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
                   </span>
                 </div>
                 <p className="mt-0.5 font-mono text-[11.5px] text-zinc-400 tabular">
-                  {data.totalGamesAnalyzed} oyun ·{' '}
-                  {data.analyzedMonths.join(' / ') || 'Arşiv yok'}
+                  {data.totalGamesAnalyzed} {t.games} ·{' '}
+                  {data.analyzedMonths.join(' / ') || (lang === 'tr' ? 'Arşiv yok' : 'No archive')}
                 </p>
               </div>
             </div>
@@ -967,12 +981,14 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
               title={t.winEnding}
               items={data.winAnatomy}
               total={data.overallWins}
+              gamesWord={t.games}
             />
             <div className="border-t border-white/[0.06] pt-5">
               <SegmentedAnatomyBar
                 title={t.lossEnding}
                 items={data.lossAnatomy}
                 total={data.overallLosses}
+                gamesWord={t.games}
               />
             </div>
           </section>

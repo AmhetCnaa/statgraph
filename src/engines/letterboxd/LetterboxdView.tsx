@@ -76,7 +76,11 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
 
   async function handleFile(file: File) {
     setLoading(true);
-    setLoadingLabel('Arşiv tarayıcı belleğinde ayrıştırılıyor…');
+    setLoadingLabel(
+      lang === 'tr'
+        ? 'Arşiv tarayıcı belleğinde ayrıştırılıyor…'
+        : 'Parsing archive locally in browser…'
+    );
     setError(null);
     try {
       const result = await parseLetterboxdFile(file);
@@ -220,10 +224,10 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
             <Upload className="h-4 w-4 text-zinc-300" strokeWidth={1.6} />
           </div>
           <p className="mt-3 text-[13.5px] font-medium text-zinc-100">
-            Letterboxd .zip veya .csv dosyasını buraya bırakın
+            {t.dropTitle}
           </p>
           <p className="mt-1 text-[12px] text-zinc-500">
-            diary.csv, ratings.csv veya tam arşiv ZIP — tarayıcıda yerel işlenir
+            {t.dropSub}
           </p>
         </div>
 
@@ -235,7 +239,7 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400 transition-colors hover:text-zinc-100"
           >
-            Verimi nereden indiririm? (letterboxd.com/settings/data)
+            {t.exportGuide}
             <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
           </a>
           <button
@@ -244,7 +248,7 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
             className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[12px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.08]"
           >
             <Sparkles className="h-3.5 w-3.5 text-zinc-300" strokeWidth={1.6} />
-            Demo Sinefil Verisi
+            {t.demoBtn}
           </button>
         </div>
 
