@@ -81,6 +81,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
   const [contentMode, setContentMode] = useState<PosterContentMode>('summary');
   const [customTitle, setCustomTitle] = useState('');
   const [customFootnote, setCustomFootnote] = useState('');
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
   const [copiedImg, setCopiedImg] = useState(false);
@@ -300,9 +301,44 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
             </p>
           </div>
         ) : (
-          <div className="w-full max-w-[350px]">
+          <div
+            className="w-full max-w-[350px]"
+            style={{ perspective: '1000px' }}
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const px = (e.clientX - rect.left) / rect.width;
+              const py = (e.clientY - rect.top) / rect.height;
+              setTilt({
+                rx: (0.5 - py) * 9,
+                ry: (px - 0.5) * 9,
+                gx: Math.round(px * 100),
+                gy: Math.round(py * 100),
+                active: true,
+              });
+            }}
+            onMouseLeave={() => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false })}
+          >
             <div
-              ref={posterRef}
+              style={{
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transition: tilt.active
+                  ? 'transform 80ms linear'
+                  : 'transform 450ms cubic-bezier(0.16, 1, 0.3, 1)',
+                transformStyle: 'preserve-3d',
+              }}
+              className="relative"
+            >
+              {tilt.active && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 rounded-2xl"
+                  style={{
+                    background: `radial-gradient(240px circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.12), transparent 65%)`,
+                  }}
+                />
+              )}
+              <div
+                ref={posterRef}
               style={{
                 backgroundColor: palette.bg,
                 color: palette.text,
@@ -486,6 +522,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
                 >
                   STATGRAPH // DATA STUDIO
                 </span>
+              </div>
               </div>
             </div>
           </div>

@@ -332,6 +332,15 @@ export default function App() {
   const [wrappedOpen, setWrappedOpen] = useState(false);
   const [mobileView, setMobileView] = useState<'report' | 'poster'>('report');
   const [activeModule, setActiveModule] = useState<ModuleId>(initial.module);
+  const [mousePos, setMousePos] = useState({ x: -600, y: -600 });
+
+  useEffect(() => {
+    function onMove(e: MouseEvent) {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    }
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, []);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -379,7 +388,15 @@ export default function App() {
   }, [activeModule, passportSynthesis, chessData, lichessData, letterboxdData, goodreadsData, spotifyData, githubData]);
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100">
+    <div className="relative min-h-screen overflow-x-clip text-zinc-100">
+      {/* Interactive Global Mouse Spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 hidden transition-opacity duration-300 md:block"
+        style={{
+          background: `radial-gradient(520px circle at ${mousePos.x}px ${mousePos.y}px, rgba(255, 255, 255, 0.045), transparent 65%)`,
+        }}
+      />
       {showSplash && (
         <SplashScreen lang={lang} onFinish={() => setShowSplash(false)} />
       )}

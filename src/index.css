@@ -217,3 +217,28 @@
 .animate-orb-float {
   animation: orb-float 7s ease-in-out infinite;
 }
+
+/* Primary CTA diagonal sheen sweep */
+button.bg-zinc-100 {
+  position: relative;
+  overflow: hidden;
+}
+
+button.bg-zinc-100::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+button.bg-zinc-100:hover::after {
+  transform: translateX(120%) skewX(-20deg);
+}
