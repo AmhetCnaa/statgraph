@@ -337,7 +337,13 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
 
         <div className="mt-3.5 flex flex-wrap items-center gap-2">
           <span className="text-[11.5px] text-zinc-500">{t.quickTry}</span>
-          {Array.from(new Set([...recentUsers, ...SAMPLE_PLAYERS])).slice(0, 5).map((sample) => (
+          {[...recentUsers, ...SAMPLE_PLAYERS]
+            .filter(
+              (name, idx, arr) =>
+                arr.findIndex((x) => x.toLowerCase() === name.toLowerCase()) === idx
+            )
+            .slice(0, 5)
+            .map((sample) => (
             <button
               key={sample}
               type="button"
