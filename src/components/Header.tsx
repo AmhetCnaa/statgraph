@@ -1,4 +1,4 @@
-import { BookOpen, Code2, Crown, Film, Fingerprint, Layers, Menu, Swords } from 'lucide-react';
+import { BookOpen, Code2, Crown, Film, Fingerprint, Layers, Menu, Music, Sparkles, Swords } from 'lucide-react';
 import type { Lang } from '../i18n';
 import type { ModuleId } from '../types/studio';
 
@@ -9,15 +9,17 @@ interface HeaderProps {
   onToggleLang: () => void;
   onOpenDrawer: () => void;
   onOpenPalette: () => void;
+  onOpenWrapped: () => void;
   mobileView: 'report' | 'poster';
   onSelectMobileView: (view: 'report' | 'poster') => void;
 }
 
 const MODULES: { id: ModuleId; label: string; short: string; icon: typeof Swords }[] = [
-  { id: 'chess', label: 'Chess.com', short: 'Chess', icon: Swords },
+  { id: 'chess', label: 'Chess', short: 'Chess', icon: Swords },
   { id: 'lichess', label: 'Lichess', short: 'Lichess', icon: Crown },
-  { id: 'letterboxd', label: 'Letterboxd', short: 'Film', icon: Film },
-  { id: 'goodreads', label: 'Goodreads', short: 'Kitap', icon: BookOpen },
+  { id: 'letterboxd', label: 'Film', short: 'Film', icon: Film },
+  { id: 'goodreads', label: 'Books', short: 'Books', icon: BookOpen },
+  { id: 'spotify', label: 'Spotify', short: 'Music', icon: Music },
   { id: 'github', label: 'GitHub', short: 'GitHub', icon: Code2 },
   { id: 'passport', label: 'Passport', short: 'ID', icon: Fingerprint },
 ];
@@ -29,6 +31,7 @@ export function Header({
   onToggleLang,
   onOpenDrawer,
   onOpenPalette,
+  onOpenWrapped,
   mobileView,
   onSelectMobileView,
 }: HeaderProps) {
@@ -56,15 +59,15 @@ export function Header({
             </div>
           </div>
 
-          {/* Desktop 6-Way Sliding Pill Module Switcher */}
+          {/* Desktop 7-Way Sliding Pill Module Switcher */}
           <nav
             aria-label="Modules"
-            className="relative hidden grid-cols-6 items-center rounded-full border border-white/[0.08] bg-[#111114] p-1 md:grid"
+            className="relative hidden grid-cols-7 items-center rounded-full border border-white/[0.08] bg-[#111114] p-1 md:grid"
           >
             <span
               aria-hidden="true"
               style={{ transform: `translateX(${activeIdx * 100}%)` }}
-              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(16.666%-1.3px)] rounded-full bg-zinc-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(14.285%-1.1px)] rounded-full bg-zinc-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
             />
             {MODULES.map((m) => {
               const Icon = m.icon;
@@ -87,7 +90,15 @@ export function Header({
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={onOpenWrapped}
+              className="flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] font-medium text-emerald-300 transition-colors hover:bg-emerald-500/20"
+            >
+              <Sparkles className="h-3 w-3" />
+              <span className="hidden sm:inline">Wrapped</span>
+            </button>
             <button
               type="button"
               onClick={onOpenPalette}
@@ -140,7 +151,7 @@ export function Header({
       {/* Mobile Native-App Floating Bottom Dock */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-2 bottom-2.5 left-2 z-40 grid grid-cols-7 items-center gap-0.5 rounded-2xl border border-white/10 bg-[#111114]/92 p-1 backdrop-blur-xl md:hidden"
+        className="fixed right-2 bottom-2.5 left-2 z-40 grid grid-cols-8 items-center gap-0.5 rounded-2xl border border-white/10 bg-[#111114]/92 p-1 backdrop-blur-xl md:hidden"
       >
         {MODULES.map((m) => {
           const Icon = m.icon;

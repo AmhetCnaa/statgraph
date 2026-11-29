@@ -3,6 +3,7 @@ export type ModuleId =
   | 'lichess'
   | 'letterboxd'
   | 'goodreads'
+  | 'spotify'
   | 'github'
   | 'passport';
 

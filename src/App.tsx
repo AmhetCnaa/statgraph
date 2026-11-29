@@ -5,6 +5,7 @@ import { Header } from './components/Header';
 import { PosterStudio } from './components/PosterStudio';
 import { SideDrawer } from './components/SideDrawer';
 import { SplashScreen } from './components/SplashScreen';
+import { WrappedModal } from './components/WrappedModal';
 import { ChessView } from './engines/chess/ChessView';
 import type { ChessAnalysisResult } from './engines/chess/types';
 import { GitHubView } from './engines/github/GitHubView';
@@ -22,6 +23,8 @@ import {
   PassportView,
   type PassportSynthesis,
 } from './engines/passport/PassportView';
+import { SpotifyView } from './engines/spotify/SpotifyView';
+import type { SpotifyAnalysisResult } from './engines/spotify/types';
 import { COPY, type Lang } from './i18n';
 import type { ModuleId, PosterPayload } from './types/studio';
 
@@ -284,12 +287,49 @@ function buildPassportPoster(s: PassportSynthesis): PosterPayload {
   };
 }
 
+function buildSpotifyPoster(data: SpotifyAnalysisResult): PosterPayload {
+  const maxM = Math.max(1, ...data.topArtists.map((a) => a.minutes));
+  return {
+    module: 'spotify',
+    eyebrow: 'SPOTIFY // SONIC MONOGRAPH',
+    title: data.persona,
+    subtitle: `${data.totalHours}h · ${data.totalStreams.toLocaleString()} streams`,
+    periodLabel: `${data.uniqueArtists} ARTISTS`,
+    heroLabel: 'TOTAL HOURS',
+    heroValue: `${data.totalHours}h`,
+    heroMeta: `${data.uniqueTracks} TRACKS`,
+    metrics: [
+      { label: 'STREAMS', value: String(data.totalStreams) },
+      { label: 'ARTISTS', value: String(data.uniqueArtists) },
+      { label: 'AVG LEN', value: `${data.avgTrackMinutes}m` },
+    ],
+    barsTitle: 'TOP ARTISTS',
+    bars: data.topArtists.map((a, idx) => ({
+      label: a.name,
+      value: a.minutes,
+      maxValue: maxM,
+      displayValue: `${a.minutes}m`,
+      accent: idx === 0,
+    })),
+    dnaBarsTitle: 'MUSIC DNA (5-AXIS)',
+    dnaBars: data.dna.map((a, idx) => ({
+      label: a.label,
+      value: a.score,
+      maxValue: 100,
+      displayValue: `${a.score}/100`,
+      accent: idx === 0,
+    })),
+    footnote: 'STATGRAPH STUDIO',
+  };
+}
+
 export default function App() {
   const initial = useMemo(() => readInitialUrlParams(), []);
   const [showSplash, setShowSplash] = useState(!initial.user);
   const [lang, setLang] = useState<Lang>('en');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [wrappedOpen, setWrappedOpen] = useState(false);
   const [mobileView, setMobileView] = useState<'report' | 'poster'>('report');
   const [activeModule, setActiveModule] = useState<ModuleId>(initial.module);
 
@@ -310,6 +350,7 @@ export default function App() {
   const [letterboxdData, setLetterboxdData] =
     useState<LetterboxdAnalysisResult | null>(null);
   const [goodreadsData, setGoodreadsData] = useState<GoodreadsAnalysisResult | null>(null);
+  const [spotifyData, setSpotifyData] = useState<SpotifyAnalysisResult | null>(null);
   const [githubData, setGithubData] = useState<GitHubAnalysisResult | null>(null);
 
   const t = COPY[lang];
@@ -333,8 +374,9 @@ export default function App() {
     if (activeModule === 'lichess') return lichessData ? buildLichessPoster(lichessData) : null;
     if (activeModule === 'letterboxd') return letterboxdData ? buildLetterboxdPoster(letterboxdData) : null;
     if (activeModule === 'goodreads') return goodreadsData ? buildGoodreadsPoster(goodreadsData) : null;
+    if (activeModule === 'spotify') return spotifyData ? buildSpotifyPoster(spotifyData) : null;
     return githubData ? buildGitHubPoster(githubData) : null;
-  }, [activeModule, passportSynthesis, chessData, lichessData, letterboxdData, goodreadsData, githubData]);
+  }, [activeModule, passportSynthesis, chessData, lichessData, letterboxdData, goodreadsData, spotifyData, githubData]);
 
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100">
@@ -357,6 +399,16 @@ export default function App() {
         onOpenDrawer={() => setDrawerOpen(true)}
       />
 
+      <WrappedModal
+        open={wrappedOpen}
+        lang={lang}
+        onClose={() => setWrappedOpen(false)}
+        synthesis={passportSynthesis}
+        chess={chessData}
+        letterboxd={letterboxdData}
+        spotify={spotifyData}
+      />
+
       <Header
         activeModule={activeModule}
         onSelectModule={setActiveModule}
@@ -364,6 +416,7 @@ export default function App() {
         onToggleLang={() => setLang((prev) => (prev === 'tr' ? 'en' : 'tr'))}
         onOpenDrawer={() => setDrawerOpen(true)}
         onOpenPalette={() => setPaletteOpen(true)}
+        onOpenWrapped={() => setWrappedOpen(true)}
         mobileView={mobileView}
         onSelectMobileView={setMobileView}
       />
@@ -403,6 +456,12 @@ export default function App() {
                 onResult={setGoodreadsData}
                 lang={lang}
               />
+            ) : activeModule === 'spotify' ? (
+              <SpotifyView
+                data={spotifyData}
+                onResult={setSpotifyData}
+                lang={lang}
+              />
             ) : activeModule === 'passport' ? (
               <PassportView
                 synthesis={passportSynthesis}
@@ -411,6 +470,7 @@ export default function App() {
                   lichess: Boolean(lichessData),
                   letterboxd: Boolean(letterboxdData),
                   goodreads: Boolean(goodreadsData),
+                  spotify: Boolean(spotifyData),
                   github: Boolean(githubData),
                 }}
                 lang={lang}

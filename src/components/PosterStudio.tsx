@@ -79,6 +79,8 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
   const [format, setFormat] = useState<PosterFormat>('4:5');
   const [theme, setTheme] = useState<PosterTheme>('obsidian');
   const [contentMode, setContentMode] = useState<PosterContentMode>('summary');
+  const [customTitle, setCustomTitle] = useState('');
+  const [customFootnote, setCustomFootnote] = useState('');
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
   const [copiedImg, setCopiedImg] = useState(false);
@@ -268,9 +270,25 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
             </div>
           </div>
         )}
+        {payload && (
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <input
+              type="text"
+              value={customTitle}
+              onChange={(e) => setCustomTitle(e.target.value)}
+              placeholder={lang === 'tr' ? 'Özel başlık…' : 'Custom title…'}
+              className="rounded-xl border border-white/[0.07] bg-[#09090B] px-3 py-1.5 text-[11.5px] text-zinc-200 placeholder-zinc-500 focus:border-white/25 focus:outline-none"
+            />
+            <input
+              type="text"
+              value={customFootnote}
+              onChange={(e) => setCustomFootnote(e.target.value)}
+              placeholder={lang === 'tr' ? 'Özel alt not…' : 'Custom note…'}
+              className="rounded-xl border border-white/[0.07] bg-[#09090B] px-3 py-1.5 text-[11.5px] text-zinc-200 placeholder-zinc-500 focus:border-white/25 focus:outline-none"
+            />
+          </div>
+        )}
       </div>
-
-      {/* Live Preview */}
       <div className="flex flex-1 flex-col items-center justify-center bg-[#09090B]/70 p-6">
         {!payload ? (
           <div className="flex aspect-[4/5] w-full max-w-[330px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#111114]/60 p-8 text-center">
@@ -323,7 +341,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
                         : 'text-[22px] font-semibold leading-[1.1]'
                     }`}
                   >
-                    {payload.title}
+                    {customTitle.trim() || payload.title}
                   </h3>
                   <p
                     style={{ color: palette.muted }}
@@ -460,7 +478,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
                   style={{ color: palette.muted }}
                   className="max-w-[55%] truncate font-mono text-[8.5px]"
                 >
-                  {payload.footnote}
+                  {customFootnote.trim() || payload.footnote}
                 </span>
                 <span
                   style={{ color: palette.muted }}

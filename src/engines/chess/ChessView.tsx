@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
 import { COPY, trLabel, type Lang } from '../../i18n';
+import { getRecentProfiles, saveRecentProfile } from '../../utils/history';
 import { analyzeChessPlayer } from './chessEngine';
 import {
   runStreamingStockfishAnalysis,
@@ -166,6 +167,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
   const [stage, setStage] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [recentUsers, setRecentUsers] = useState<string[]>(() => getRecentProfiles('chess'));
   const [sfQuality, setSfQuality] = useState<StockfishMoveQuality | null>(null);
 
   // Background streaming Stockfish 19 analysis for last 10 games
@@ -230,6 +232,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
 
     try {
       const result = await analyzeChessPlayer(trimmed, setStage);
+      setRecentUsers(saveRecentProfile('chess', result.username));
       onResult(result);
     } catch (err) {
       setError(
@@ -293,7 +296,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
 
         <div className="mt-3.5 flex flex-wrap items-center gap-2">
           <span className="text-[11.5px] text-zinc-500">{t.quickTry}</span>
-          {SAMPLE_PLAYERS.map((sample) => (
+          {Array.from(new Set([...recentUsers, ...SAMPLE_PLAYERS])).slice(0, 5).map((sample) => (
             <button
               key={sample}
               type="button"

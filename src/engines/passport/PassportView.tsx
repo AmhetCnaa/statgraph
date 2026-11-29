@@ -287,6 +287,7 @@ export function PassportView({
     { id: 'lichess', label: 'Lichess' },
     { id: 'letterboxd', label: 'Letterboxd' },
     { id: 'goodreads', label: 'Goodreads' },
+    { id: 'spotify', label: 'Spotify' },
     { id: 'github', label: 'GitHub' },
   ];
 
