@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
-import { AlertCircle, ShieldCheck, Sparkles, Upload } from 'lucide-react';
+import { AlertCircle, ExternalLink, ShieldCheck, Sparkles, Upload } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
 import type { Lang } from '../../i18n';
 import { getDemoSpotifyAnalysis, parseSpotifyFile } from './spotifyEngine';
@@ -102,7 +102,16 @@ export function SpotifyView({ data, onResult, lang }: SpotifyViewProps) {
           </p>
         </div>
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <a
+            href="https://www.spotify.com/account/privacy/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400 hover:text-zinc-100"
+          >
+            {isTr ? 'Spotify verimi nasıl indiririm? (spotify.com/account/privacy)' : 'How to export Spotify data? (spotify.com/account/privacy)'}
+            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </a>
           <button
             type="button"
             onClick={() => {
