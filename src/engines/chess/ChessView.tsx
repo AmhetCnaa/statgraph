@@ -15,6 +15,10 @@ import {
 import { ProgressBar } from '../../components/ProgressBar';
 import { COPY, trLabel, type Lang } from '../../i18n';
 import { analyzeChessPlayer } from './chessEngine';
+import {
+  runStreamingStockfishAnalysis,
+  type StockfishMoveQuality,
+} from './stockfishAnalyzer';
 import type { ChessAnalysisResult, EloPoint, OutcomeAnatomyItem } from './types';
 
 interface ChessViewProps {
@@ -162,6 +166,22 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
   const [stage, setStage] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sfQuality, setSfQuality] = useState<StockfishMoveQuality | null>(null);
+
+  // Background streaming Stockfish 19 analysis for last 10 games
+  useEffect(() => {
+    if (!data || data.recentPgns.length === 0) {
+      setSfQuality(null);
+      return;
+    }
+    const controller = new AbortController();
+    void runStreamingStockfishAnalysis(
+      data.recentPgns,
+      (snapshot) => setSfQuality(snapshot),
+      controller.signal
+    );
+    return () => controller.abort();
+  }, [data]);
 
   // VS Mode state
   const [vsInput, setVsInput] = useState('');
@@ -459,6 +479,106 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
               </div>
             )}
           </section>
+
+          {/* Live Streaming Stockfish 19 Move Quality (Last 10 Games) */}
+          {sfQuality && (
+            <section className="studio-card p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      sfQuality.running ? 'animate-pulse bg-emerald-400' : 'bg-emerald-400'
+                    }`}
+                  />
+                  <h3 className="text-[14px] font-medium text-zinc-100">
+                    {lang === 'tr'
+                      ? 'Hamle Kalitesi (Stockfish 19 · Son 10 Oyun)'
+                      : 'Move Quality (Stockfish 19 · Last 10 Games)'}
+                  </h3>
+                </div>
+                <span className="font-mono text-[11px] text-zinc-400 tabular">
+                  {sfQuality.running
+                    ? lang === 'tr'
+                      ? `Analiz ediliyor: ${sfQuality.completedGames} / ${sfQuality.totalGames} oyun…`
+                      : `Analyzing: ${sfQuality.completedGames} / ${sfQuality.totalGames} games…`
+                    : lang === 'tr'
+                      ? `${sfQuality.completedGames} / ${sfQuality.totalGames} oyun tamamlandı`
+                      : `${sfQuality.completedGames} / ${sfQuality.totalGames} games complete`}
+                </span>
+              </div>
+
+              {sfQuality.running && (
+                <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                  <div
+                    className="h-full rounded-full bg-emerald-400 transition-all duration-300"
+                    style={{
+                      width: `${Math.max(
+                        6,
+                        Math.round((sfQuality.completedGames / Math.max(1, sfQuality.totalGames)) * 100)
+                      )}%`,
+                    }}
+                  />
+                </div>
+              )}
+
+              <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+                <div className="studio-subcard p-3 text-center">
+                  <div className="font-mono text-[11px] font-semibold text-teal-400">!!</div>
+                  <div className="mt-1 text-[20px] font-semibold text-zinc-100 tabular">
+                    {sfQuality.brilliant}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    {lang === 'tr' ? 'Harika' : 'Brilliant'}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3 text-center">
+                  <div className="font-mono text-[11px] font-semibold text-sky-400">!</div>
+                  <div className="mt-1 text-[20px] font-semibold text-zinc-100 tabular">
+                    {sfQuality.great}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    {lang === 'tr' ? 'Çok İyi' : 'Great'}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3 text-center">
+                  <div className="font-mono text-[11px] font-semibold text-emerald-400">★</div>
+                  <div className="mt-1 text-[20px] font-semibold text-zinc-100 tabular">
+                    {sfQuality.best}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    {lang === 'tr' ? 'En İyi' : 'Best'}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3 text-center">
+                  <div className="font-mono text-[11px] font-semibold text-zinc-400">?!</div>
+                  <div className="mt-1 text-[20px] font-semibold text-zinc-100 tabular">
+                    {sfQuality.inaccuracy}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    {lang === 'tr' ? 'Kesinsizlik' : 'Inaccuracy'}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3 text-center">
+                  <div className="font-mono text-[11px] font-semibold text-amber-300">?</div>
+                  <div className="mt-1 text-[20px] font-semibold text-zinc-100 tabular">
+                    {sfQuality.mistake}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    {lang === 'tr' ? 'Hata' : 'Mistake'}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3 text-center">
+                  <div className="font-mono text-[11px] font-semibold text-rose-400">??</div>
+                  <div className="mt-1 text-[20px] font-semibold text-zinc-100 tabular">
+                    {sfQuality.blunder}
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    {lang === 'tr' ? 'Büyük Hata' : 'Blunder'}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* 1. Elo & Mode Cards */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">

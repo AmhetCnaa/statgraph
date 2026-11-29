@@ -69,4 +69,11 @@ export interface LichessAnalysisResult {
   bestOpenings: LichessOpeningStat[];
   worstOpenings: LichessOpeningStat[];
   recentGames: LichessRecentGame[];
+  moveQuality: {
+    analyzedGames: number;
+    inaccuracies: number;
+    mistakes: number;
+    blunders: number;
+    avgAcpl: number | null;
+  };
 }

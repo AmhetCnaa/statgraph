@@ -325,6 +325,7 @@ export async function analyzeChessPlayer(
   const monthMap = new Map<string, { games: number; wins: number; draws: number; losses: number }>();
   const tcMixMap = new Map<string, { games: number; wins: number }>();
   const recentGamesAll: RecentGameRow[] = [];
+  const recentPgnsAll: { pgn: string; color: 'white' | 'black' }[] = [];
 
   let castlingKingside = 0;
   let castlingQueenside = 0;
@@ -540,6 +541,10 @@ export async function analyzeChessPlayer(
             : termKey === 'resigned'
               ? 'Terk'
               : 'Diğer';
+
+    if (game.pgn) {
+      recentPgnsAll.push({ pgn: game.pgn, color: isWhite ? 'white' : 'black' });
+    }
 
     recentGamesAll.push({
       opponent: oppSide.username,
@@ -898,5 +903,6 @@ export async function analyzeChessPlayer(
     dna,
     combat,
     weeklyDigest,
+    recentPgns: recentPgnsAll.slice(-10).reverse(),
   };
 }

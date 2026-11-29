@@ -221,4 +221,5 @@ export interface ChessAnalysisResult {
   dna: ChessDnaAxis[];
   combat: PgnCombatStats;
   weeklyDigest: WeeklyDigestStat;
+  recentPgns: { pgn: string; color: 'white' | 'black' }[];
 }

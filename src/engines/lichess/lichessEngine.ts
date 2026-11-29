@@ -34,6 +34,13 @@ interface LichessRawUser {
   };
 }
 
+interface LichessRawPlayerAnalysis {
+  inaccuracy?: number;
+  mistake?: number;
+  blunder?: number;
+  acpl?: number;
+}
+
 interface LichessRawGame {
   speed?: string;
   status?: string;
@@ -42,8 +49,8 @@ interface LichessRawGame {
   moves?: string;
   opening?: { eco?: string; name?: string };
   players?: {
-    white?: { user?: { name?: string }; rating?: number };
-    black?: { user?: { name?: string }; rating?: number };
+    white?: { user?: { name?: string }; rating?: number; analysis?: LichessRawPlayerAnalysis };
+    black?: { user?: { name?: string }; rating?: number; analysis?: LichessRawPlayerAnalysis };
   };
 }
 
@@ -62,7 +69,7 @@ export async function analyzeLichessPlayer(rawUsername: string): Promise<Lichess
       headers: { Accept: 'application/json' },
     }),
     fetch(
-      `https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=120&opening=true`,
+      `https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=120&opening=true&evals=true`,
       { headers: { Accept: 'application/x-ndjson' } }
     ).catch(() => null),
   ]);
@@ -122,6 +129,12 @@ export async function analyzeLichessPlayer(rawUsername: string): Promise<Lichess
   let bestWin: { opponent: string; rating: number } | null = null;
   let movesSum = 0;
   let movesCount = 0;
+  let analyzedGames = 0;
+  let inaccuracies = 0;
+  let mistakes = 0;
+  let blunders = 0;
+  let acplSum = 0;
+  let acplCount = 0;
 
   const white: LichessColorStat = { label: 'Beyaz', games: 0, wins: 0, draws: 0, losses: 0, winRate: 0 };
   const black: LichessColorStat = { label: 'Siyah', games: 0, wins: 0, draws: 0, losses: 0, winRate: 0 };
@@ -146,6 +159,17 @@ export async function analyzeLichessPlayer(rawUsername: string): Promise<Lichess
       : g.players?.white?.rating ?? 0;
 
     const myColor = isWhite ? 'white' : 'black';
+    const myAnalysis = isWhite ? g.players?.white?.analysis : g.players?.black?.analysis;
+    if (myAnalysis) {
+      analyzedGames += 1;
+      inaccuracies += myAnalysis.inaccuracy ?? 0;
+      mistakes += myAnalysis.mistake ?? 0;
+      blunders += myAnalysis.blunder ?? 0;
+      if (typeof myAnalysis.acpl === 'number') {
+        acplSum += myAnalysis.acpl;
+        acplCount += 1;
+      }
+    }
     const outcome: 'win' | 'draw' | 'loss' = !g.winner
       ? 'draw'
       : g.winner === myColor
@@ -293,5 +317,12 @@ export async function analyzeLichessPlayer(rawUsername: string): Promise<Lichess
     bestOpenings,
     worstOpenings,
     recentGames: recentGames.slice(-8).reverse(),
+    moveQuality: {
+      analyzedGames,
+      inaccuracies,
+      mistakes,
+      blunders,
+      avgAcpl: acplCount > 0 ? Math.round(acplSum / acplCount) : null,
+    },
   };
 }

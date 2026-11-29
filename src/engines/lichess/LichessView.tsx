@@ -269,6 +269,46 @@ export function LichessView({ data, onResult, lang, initialUsername }: LichessVi
             </div>
           </section>
 
+          {/* Real Stockfish Move Quality from Lichess evals */}
+          {data.moveQuality.analyzedGames > 0 && (
+            <section className="studio-card p-5">
+              <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                <h3 className="text-[14px] font-medium text-zinc-100">
+                  {isTr ? 'Hamle Kalitesi (Gerçek Stockfish)' : 'Move Quality (Real Stockfish)'}
+                </h3>
+                <span className="font-mono text-[10.5px] text-zinc-500 tabular">
+                  {data.moveQuality.analyzedGames} {isTr ? 'analizli maç' : 'analyzed games'}
+                </span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="studio-subcard p-3.5">
+                  <div className="text-[11px] text-zinc-400">?! {isTr ? 'Kesinsizlik' : 'Inaccuracy'}</div>
+                  <div className="mt-1 text-[22px] font-semibold text-zinc-200 tabular">
+                    {data.moveQuality.inaccuracies}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3.5">
+                  <div className="text-[11px] text-zinc-400">? {isTr ? 'Hata' : 'Mistake'}</div>
+                  <div className="mt-1 text-[22px] font-semibold text-amber-300 tabular">
+                    {data.moveQuality.mistakes}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3.5">
+                  <div className="text-[11px] text-zinc-400">?? {isTr ? 'Büyük Hata' : 'Blunder'}</div>
+                  <div className="mt-1 text-[22px] font-semibold text-rose-400 tabular">
+                    {data.moveQuality.blunders}
+                  </div>
+                </div>
+                <div className="studio-subcard p-3.5">
+                  <div className="text-[11px] text-zinc-400">{isTr ? 'Ort. ACPL' : 'Avg. ACPL'}</div>
+                  <div className="mt-1 text-[22px] font-semibold text-emerald-400 tabular">
+                    {data.moveQuality.avgAcpl ?? '—'}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Color Performance */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[data.colorStats.white, data.colorStats.black].map((side) => (
