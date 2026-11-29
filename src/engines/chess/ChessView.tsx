@@ -387,9 +387,9 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
                 </div>
               </div>
               <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2 font-mono text-[11.5px] text-zinc-400">
-                <span className="text-emerald-400">{data.overallWins}G</span> ·{' '}
-                <span>{data.overallDraws}B</span> ·{' '}
-                <span className="text-rose-400">{data.overallLosses}M</span>
+                <span className="text-emerald-400">{data.overallWins}{lang === 'tr' ? 'G' : 'W'}</span> ·{' '}
+                <span>{data.overallDraws}{lang === 'tr' ? 'B' : 'D'}</span> ·{' '}
+                <span className="text-rose-400">{data.overallLosses}{lang === 'tr' ? 'M' : 'L'}</span>
               </div>
               <button
                 type="button"
@@ -454,7 +454,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
               </span>
               <div className="mt-1 text-[14px] font-medium text-zinc-100 tabular">
                 {data.weeklyDigest.games > 0
-                  ? `${data.weeklyDigest.games} ${t.games} · ${data.weeklyDigest.wins}G / ${data.weeklyDigest.draws}B / ${data.weeklyDigest.losses}M`
+                  ? `${data.weeklyDigest.games} ${t.games} · ${data.weeklyDigest.wins}${lang === 'tr' ? 'G' : 'W'} / ${data.weeklyDigest.draws}${lang === 'tr' ? 'B' : 'D'} / ${data.weeklyDigest.losses}${lang === 'tr' ? 'M' : 'L'}`
                   : lang === 'tr'
                     ? 'Son 7 günde oyun kaydı yok'
                     : 'No games in the last 7 days'}
@@ -592,7 +592,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
                     {m.mode}
                   </span>
                   <span className="rounded-full bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400 tabular">
-                    En İyi {m.best ?? '—'}
+                    {t.best} {m.best ?? '—'}
                   </span>
                 </div>
                 <div className="mt-3 text-[32px] font-semibold leading-none tracking-[-0.03em] text-zinc-100 tabular">
@@ -600,8 +600,8 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
                 </div>
                 <div className="mt-3 flex items-center justify-between font-mono text-[11px] text-zinc-500 tabular">
                   <span>
-                    <span className="text-emerald-400">{m.wins}G</span> / {m.draws}B /{' '}
-                    <span className="text-rose-400">{m.losses}M</span>
+                    <span className="text-emerald-400">{m.wins}{lang === 'tr' ? 'G' : 'W'}</span> / {m.draws}{lang === 'tr' ? 'B' : 'D'} /{' '}
+                    <span className="text-rose-400">{m.losses}{lang === 'tr' ? 'M' : 'L'}</span>
                   </span>
                   <span className="text-zinc-300">%{m.winRate.toFixed(0)}</span>
                 </div>
@@ -615,10 +615,10 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
               <div className="mb-3 flex items-center justify-between">
                 <div>
                   <h3 className="text-[14px] font-medium text-zinc-100">
-                    Reyting Trendi ({data.primaryTimeClass})
+                    {t.eloTrend} ({data.primaryTimeClass})
                   </h3>
                   <p className="text-[11.5px] text-zinc-500">
-                    Son 3 aydaki en çok oynanan zaman kontrolü
+                    {t.eloTrendSub}
                   </p>
                 </div>
                 {data.ratingDelta !== null && (
@@ -645,14 +645,14 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
               <div className="studio-card flex flex-col justify-between p-4">
                 <div className="flex items-center gap-1.5 text-[11.5px] text-zinc-400">
                   <Trophy className="h-3.5 w-3.5 text-emerald-400" strokeWidth={1.6} />
-                  En Yüksek Galibiyet
+                  {t.bestWin}
                 </div>
                 <div className="mt-2">
                   <div className="text-[22px] font-semibold leading-tight text-zinc-100 tabular">
                     {data.bestWin ? data.bestWin.opponentRating : '—'}
                   </div>
                   <div className="mt-0.5 truncate font-mono text-[10.5px] text-zinc-500">
-                    {data.bestWin ? `vs ${data.bestWin.opponent}` : 'Veri yok'}
+                    {data.bestWin ? `vs ${data.bestWin.opponent}` : '—'}
                   </div>
                 </div>
               </div>
@@ -660,37 +660,37 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
               <div className="studio-card flex flex-col justify-between p-4">
                 <div className="flex items-center gap-1.5 text-[11.5px] text-zinc-400">
                   <Flame className="h-3.5 w-3.5 text-zinc-300" strokeWidth={1.6} />
-                  En Uzun Seri
+                  {t.longestStreak}
                 </div>
                 <div className="mt-2">
                   <div className="text-[22px] font-semibold leading-tight text-emerald-400 tabular">
-                    {data.longestWinStreak}G
+                    {data.longestWinStreak}{lang === 'tr' ? 'G' : 'W'}
                   </div>
                   <div className="mt-0.5 font-mono text-[10.5px] text-zinc-500 tabular">
-                    Kayıp serisi: {data.longestLossStreak}M
+                    {t.lossStreak}: {data.longestLossStreak}{lang === 'tr' ? 'M' : 'L'}
                   </div>
                 </div>
               </div>
 
               <div className="studio-card flex flex-col justify-between p-4">
-                <div className="text-[11.5px] text-zinc-400">Ort. Rakip Elo</div>
+                <div className="text-[11.5px] text-zinc-400">{t.avgOppElo}</div>
                 <div className="mt-2 text-[22px] font-semibold leading-tight text-zinc-100 tabular">
                   {data.avgOpponentRating ?? '—'}
                 </div>
                 <div className="mt-0.5 font-mono text-[10.5px] text-zinc-500 tabular">
-                  Ort. {data.avgMoves ?? '—'} hamle
+                  {t.avgMoves}: {data.avgMoves ?? '—'}
                 </div>
               </div>
 
               <div className="studio-card flex flex-col justify-between p-4">
-                <div className="text-[11.5px] text-zinc-400">Ort. Doğruluk</div>
+                <div className="text-[11.5px] text-zinc-400">{t.avgAccuracy}</div>
                 <div className="mt-2 text-[22px] font-semibold leading-tight text-zinc-100 tabular">
                   {data.avgAccuracy !== null ? `%${data.avgAccuracy.toFixed(1)}` : '—'}
                 </div>
                 <div className="mt-0.5 font-mono text-[10.5px] text-zinc-500 tabular">
                   {data.reviewedGamesCount > 0
-                    ? `${data.reviewedGamesCount} analizli oyun`
-                    : 'Analizli oyun yok'}
+                    ? `${data.reviewedGamesCount} ${t.reviewedGames}`
+                    : t.noReviewed}
                 </div>
               </div>
             </div>

@@ -15,10 +15,10 @@ interface HeaderProps {
 }
 
 const MODULES: { id: ModuleId; label: string; short: string; icon: typeof Swords }[] = [
-  { id: 'chess', label: 'Chess', short: 'Chess', icon: Swords },
+  { id: 'chess', label: 'Chess.com', short: 'Chess', icon: Swords },
   { id: 'lichess', label: 'Lichess', short: 'Lichess', icon: Crown },
-  { id: 'letterboxd', label: 'Film', short: 'Film', icon: Film },
-  { id: 'goodreads', label: 'Books', short: 'Books', icon: BookOpen },
+  { id: 'letterboxd', label: 'Letterboxd', short: 'Film', icon: Film },
+  { id: 'goodreads', label: 'Goodreads', short: 'Books', icon: BookOpen },
   { id: 'spotify', label: 'Spotify', short: 'Music', icon: Music },
   { id: 'github', label: 'GitHub', short: 'GitHub', icon: Code2 },
   { id: 'passport', label: 'Passport', short: 'ID', icon: Fingerprint },
