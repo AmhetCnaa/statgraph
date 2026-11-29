@@ -784,17 +784,17 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
             <div className="studio-card p-5">
               <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-3">
                 <h3 className="text-[14px] font-medium text-zinc-100">
-                  Rakip Seviyesine Göre Performans
+                  {t.brackets}
                 </h3>
-                <span className="font-mono text-[10px] text-zinc-500">ELO FARKI</span>
+                <span className="font-mono text-[10px] text-zinc-500">ELO DIFF</span>
               </div>
               <div className="space-y-3">
                 {data.ratingBrackets.map((b) => (
                   <div key={b.label} className="studio-subcard flex items-center justify-between p-3.5">
                     <div>
-                      <div className="text-[13px] font-medium text-zinc-200">{b.label}</div>
+                      <div className="text-[13px] font-medium text-zinc-200">{trLabel(b.label, lang)}</div>
                       <div className="font-mono text-[10.5px] text-zinc-500 tabular">
-                        {b.sub} · {b.games} oyun ({b.wins}G/{b.draws}B/{b.losses}M)
+                        {b.sub} · {b.games} {t.games} ({b.wins}{lang === 'tr' ? 'G' : 'W'}/{b.draws}{lang === 'tr' ? 'B' : 'D'}/{b.losses}{lang === 'tr' ? 'M' : 'L'})
                       </div>
                     </div>
                     <span
@@ -812,18 +812,18 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
             <div className="studio-card p-5">
               <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-3">
                 <h3 className="text-[14px] font-medium text-zinc-100">
-                  Oyun Uzunluğu &amp; Faz Dayanıklılığı
+                  {t.lengths}
                 </h3>
-                <span className="font-mono text-[10px] text-zinc-500">HAMLE SAYISI</span>
+                <span className="font-mono text-[10px] text-zinc-500">MOVES</span>
               </div>
               <div className="space-y-3">
                 {data.gameLengths.map((l) => (
                   <div key={l.label} className="studio-subcard p-3.5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-[13px] font-medium text-zinc-200">{l.label}</span>
+                        <span className="text-[13px] font-medium text-zinc-200">{trLabel(l.label, lang)}</span>
                         <span className="ml-2 font-mono text-[10.5px] text-zinc-500">
-                          {l.range}
+                          {trLabel(l.range, lang)}
                         </span>
                       </div>
                       <span className="font-mono text-[13px] font-semibold text-zinc-100 tabular">
@@ -837,7 +837,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
                       />
                     </div>
                     <div className="mt-1 font-mono text-[10px] text-zinc-500 tabular">
-                      {l.games} oyun · {l.wins} galibiyet
+                      {l.games} {t.games} · {l.wins} {lang === 'tr' ? 'galibiyet' : 'wins'}
                     </div>
                   </div>
                 ))}
@@ -850,9 +850,9 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
             <div className="studio-card p-5 lg:col-span-7">
               <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
                 <h3 className="text-[14px] font-medium text-zinc-100">
-                  Haftanın Günlerine Göre Kazanma Oranı
+                  {t.dayOfWeek}
                 </h3>
-                <span className="font-mono text-[10px] text-zinc-500">PZT – PAZ</span>
+                <span className="font-mono text-[10px] text-zinc-500">MON – SUN</span>
               </div>
               <div className="grid h-36 grid-cols-7 items-end gap-2">
                 {data.dayOfWeek.map((d) => {
@@ -880,13 +880,13 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
             <div className="studio-card p-5 lg:col-span-5">
               <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-3">
                 <h3 className="text-[14px] font-medium text-zinc-100">
-                  En Sık Karşılaşılan Rakipler
+                  {t.rivals}
                 </h3>
                 <span className="font-mono text-[10px] text-zinc-500">HEAD-TO-HEAD</span>
               </div>
               {data.topRivals.length === 0 ? (
                 <p className="py-6 text-[12px] text-zinc-500">
-                  Son 3 ayda birden fazla oynanan rakip bulunamadı.
+                  {lang === 'tr' ? 'Son 3 ayda birden fazla oynanan rakip bulunamadı.' : 'No repeat opponents in the last 3 months.'}
                 </p>
               ) : (
                 <div className="divide-y divide-white/[0.05]">
@@ -897,13 +897,13 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
                           {r.opponent}
                         </div>
                         <div className="font-mono text-[10.5px] text-zinc-500 tabular">
-                          {r.games} oyun
+                          {r.games} {t.games}
                         </div>
                       </div>
                       <div className="font-mono text-[11.5px] tabular">
-                        <span className="text-emerald-400">{r.wins}G</span> ·{' '}
-                        <span className="text-zinc-500">{r.draws}B</span> ·{' '}
-                        <span className="text-rose-400">{r.losses}M</span>
+                        <span className="text-emerald-400">{r.wins}{lang === 'tr' ? 'G' : 'W'}</span> ·{' '}
+                        <span className="text-zinc-500">{r.draws}{lang === 'tr' ? 'B' : 'D'}</span> ·{' '}
+                        <span className="text-rose-400">{r.losses}{lang === 'tr' ? 'M' : 'L'}</span>
                       </div>
                     </div>
                   ))}
@@ -918,11 +918,11 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-zinc-400" strokeWidth={1.6} />
                 <h3 className="text-[14.5px] font-medium text-zinc-100">
-                  Günün Saatlerine Göre Performans
+                  {t.timeOfDay}
                 </h3>
               </div>
               <span className="font-mono text-[10.5px] text-zinc-500">
-                YEREL SAAT
+                LOCAL TIME
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -957,20 +957,20 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
           <section className="studio-card space-y-6 p-6">
             <div className="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
               <h3 className="text-[14.5px] font-medium text-zinc-100">
-                Kazanma / Kaybetme Anatomisi
+                {t.anatomyTitle}
               </h3>
               <span className="font-mono text-[10.5px] text-zinc-500">
-                BİTİŞ TÜRÜ
+                TERMINATION
               </span>
             </div>
             <SegmentedAnatomyBar
-              title="Galibiyet Bitişleri"
+              title={t.winEnding}
               items={data.winAnatomy}
               total={data.overallWins}
             />
             <div className="border-t border-white/[0.06] pt-5">
               <SegmentedAnatomyBar
-                title="Mağlubiyet Bitişleri"
+                title={t.lossEnding}
                 items={data.lossAnatomy}
                 total={data.overallLosses}
               />

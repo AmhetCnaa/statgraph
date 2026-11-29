@@ -338,10 +338,10 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
             <div className="studio-card p-5 lg:col-span-7">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-medium text-zinc-200">
-                  Klasik (&lt;2000) vs. Modern (2000+)
+                  {t.eraTitle}
                 </span>
                 <span className="font-mono text-[10.5px] text-zinc-500">
-                  DÖNEM DENGESİ
+                  ERA SPLIT
                 </span>
               </div>
 
@@ -440,7 +440,7 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
           <section className="studio-card p-6">
             <div className="flex items-baseline justify-between border-b border-white/[0.06] pb-3.5">
               <h3 className="text-[14.5px] font-medium text-zinc-100">
-                Puan Dağılımı (0.5 — 5.0)
+                {t.histogramTitle}
               </h3>
               <span className="font-mono text-[10.5px] text-zinc-500">
                 HISTOGRAM
@@ -483,10 +483,10 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
           <section className="studio-card p-6">
             <div className="flex items-baseline justify-between border-b border-white/[0.06] pb-3.5">
               <h3 className="text-[14.5px] font-medium text-zinc-100">
-                Dönem (Decade) Haritası
+                {t.decadeTitle}
               </h3>
               <span className="font-mono text-[10.5px] text-zinc-500">
-                {data.topDecade ? `Baskın: ${data.topDecade.decade}` : 'YIL DAĞILIMI'}
+                {data.topDecade ? `TOP: ${data.topDecade.decade}` : 'DECADES'}
               </span>
             </div>
 
@@ -697,9 +697,9 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
             <div className="studio-card p-5 lg:col-span-6">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
                 <h3 className="text-[14px] font-medium text-zinc-100">
-                  Sinefil DNA (5 Eksen)
+                  {t.dnaTitle}
                 </h3>
-                <span className="font-mono text-[10px] text-zinc-500">0–100 SKOR</span>
+                <span className="font-mono text-[10px] text-zinc-500">0–100</span>
               </div>
               <div className="mt-4 space-y-3">
                 {data.dna.map((axis) => (
@@ -725,9 +725,9 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
               <div className="studio-card p-5">
                 <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
                   <h3 className="text-[14px] font-medium text-zinc-100">
-                    Mevsimsel İzleme Haritası
+                    {t.seasonalTitle}
                   </h3>
-                  <span className="font-mono text-[10px] text-zinc-500">4 MEVSİM</span>
+                  <span className="font-mono text-[10px] text-zinc-500">4 SEASONS</span>
                 </div>
                 <div className="mt-3.5 grid grid-cols-2 gap-2.5">
                   {data.seasonalRhythm.map((s) => (
@@ -749,9 +749,9 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
               <div className="studio-card p-5">
                 <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
                   <h3 className="text-[14px] font-medium text-zinc-100">
-                    Arşiv Derinliği &amp; Başyapıt Sıklığı
+                    {t.depthTitle}
                   </h3>
-                  <span className="font-mono text-[10px] text-zinc-500">TELEMETRİ</span>
+                  <span className="font-mono text-[10px] text-zinc-500">TELEMETRY</span>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
                   <div className="studio-subcard p-2.5">
@@ -801,9 +801,9 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
               <div className="studio-card p-5">
                 <div className="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
                   <h3 className="text-[14px] font-medium text-zinc-100">
-                    Zirve Seçkisi (4.5★ – 5.0★)
+                    {t.highlightsTitle}
                   </h3>
-                  <span className="font-mono text-[10px] text-emerald-400">FAVORİLER</span>
+                  <span className="font-mono text-[10px] text-emerald-400">TOP PICKS</span>
                 </div>
                 <div className="mt-2 divide-y divide-white/[0.05]">
                   {data.recentHighlights.map((film, i) => (
@@ -833,9 +833,9 @@ export function LetterboxdView({ data, onResult, lang, initialUsername }: Letter
               <div className="studio-card p-5">
                 <div className="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
                   <h3 className="text-[14px] font-medium text-zinc-100">
-                    En Düşük Puanlılar
+                    {t.lowestTitle}
                   </h3>
-                  <span className="font-mono text-[10px] text-rose-400">ELEŞTİRİ</span>
+                  <span className="font-mono text-[10px] text-rose-400">LOWEST</span>
                 </div>
                 <div className="mt-2 divide-y divide-white/[0.05]">
                   {data.lowestRated.map((film, i) => (
