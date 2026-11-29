@@ -9,7 +9,7 @@ export type ModuleId =
 
 export type PosterFormat = '9:16' | '4:5';
 
-export type PosterTheme = 'obsidian' | 'swiss-paper' | 'archive-mono';
+export type PosterTheme = 'obsidian' | 'swiss-paper' | 'archive-mono' | 'emerald-noir';
 
 export type PosterContentMode = 'summary' | 'dna';
 

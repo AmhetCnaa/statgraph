@@ -23,6 +23,7 @@ const THEME_OPTIONS: { id: PosterTheme; label: string; swatch: string }[] = [
   { id: 'obsidian', label: 'Obsidian', swatch: '#0B0B0E' },
   { id: 'swiss-paper', label: 'Paper', swatch: '#F5F4F0' },
   { id: 'archive-mono', label: 'Noir', swatch: '#141416' },
+  { id: 'emerald-noir', label: 'Emerald', swatch: '#06281E' },
 ];
 
 const THEME_STYLES: Record<
@@ -70,6 +71,17 @@ const THEME_STYLES: Record<
     accent: '#34D399',
     barTrack: '#27272C',
     barFill: '#F4F4F5',
+    isMono: true,
+  },
+  'emerald-noir': {
+    bg: '#06120E',
+    surface: '#0B1F18',
+    text: '#ECFDF5',
+    muted: '#6EE7B7',
+    border: 'rgba(52, 211, 153, 0.22)',
+    accent: '#34D399',
+    barTrack: '#112E24',
+    barFill: '#34D399',
     isMono: true,
   },
 };

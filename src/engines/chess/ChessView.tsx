@@ -39,10 +39,12 @@ const ANATOMY_COLORS: Record<OutcomeAnatomyItem['key'], string> = {
 };
 
 function EloSparkline({ points }: { points: EloPoint[] }) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
   if (points.length < 2) {
     return (
       <div className="flex h-24 items-center justify-center text-[12px] text-zinc-500">
-        Trend grafiği için yeterli oyun verisi yok.
+        Not enough games for trajectory chart.
       </div>
     );
   }
@@ -60,7 +62,7 @@ function EloSparkline({ points }: { points: EloPoint[] }) {
   const coords = points.map((p, idx) => {
     const x = padX + (idx / (points.length - 1)) * (width - padX * 2);
     const y = padY + (1 - (p.rating - minR) / range) * (height - padY * 2);
-    return { x, y, rating: p.rating };
+    return { x, y, rating: p.rating, date: p.date };
   });
 
   const linePath = coords
@@ -68,20 +70,33 @@ function EloSparkline({ points }: { points: EloPoint[] }) {
     .join(' ');
 
   const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${height} L ${coords[0].x.toFixed(1)} ${height} Z`;
-  const last = coords[coords.length - 1];
+  const activePoint = hoverIdx !== null ? coords[hoverIdx] : coords[coords.length - 1];
   const isUp = points[points.length - 1].rating >= points[0].rating;
   const strokeColor = isUp ? '#34D399' : '#FB7185';
 
   return (
-    <div className="w-full">
+    <div
+      className="relative w-full"
+      onMouseLeave={() => setHoverIdx(null)}
+    >
+      {hoverIdx !== null && (
+        <div className="pointer-events-none absolute -top-2 right-0 z-10 rounded-full border border-white/15 bg-[#09090B]/95 px-2.5 py-0.5 font-mono text-[10.5px] text-zinc-100 tabular">
+          {activePoint.date} · <strong style={{ color: strokeColor }}>{activePoint.rating} Elo</strong>
+        </div>
+      )}
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-24 w-full overflow-visible"
+        className="h-24 w-full cursor-crosshair overflow-visible"
         preserveAspectRatio="none"
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          setHoverIdx(Math.round(ratio * (coords.length - 1)));
+        }}
       >
         <defs>
           <linearGradient id="eloFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
+            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.24" />
             <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -90,11 +105,23 @@ function EloSparkline({ points }: { points: EloPoint[] }) {
           d={linePath}
           fill="none"
           stroke={strokeColor}
-          strokeWidth="2"
+          strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          className="animate-sparkline-draw"
         />
-        <circle cx={last.x} cy={last.y} r="3.5" fill={strokeColor} />
+        {hoverIdx !== null && (
+          <line
+            x1={activePoint.x}
+            y1={0}
+            x2={activePoint.x}
+            y2={height}
+            stroke="rgba(255,255,255,0.22)"
+            strokeDasharray="3 3"
+            strokeWidth="1"
+          />
+        )}
+        <circle cx={activePoint.x} cy={activePoint.y} r="4" fill={strokeColor} />
       </svg>
       <div className="mt-1 flex items-center justify-between font-mono text-[10.5px] text-zinc-500 tabular">
         <span>{points[0].date} · {points[0].rating}</span>
