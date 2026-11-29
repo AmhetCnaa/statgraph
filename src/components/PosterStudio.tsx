@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
-import { Check, Download, FileCode2, FileText, Layers } from 'lucide-react';
+import { Check, Copy, Download, FileCode2, FileText, Layers } from 'lucide-react';
 import { COPY, type Lang } from '../i18n';
 import type {
   PosterContentMode,
@@ -81,6 +81,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
   const [contentMode, setContentMode] = useState<PosterContentMode>('summary');
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
+  const [copiedImg, setCopiedImg] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const posterRef = useRef<HTMLDivElement>(null);
 
@@ -113,6 +114,29 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
       setExportError('Görsel dışa aktarılırken bir hata oluştu. Lütfen tekrar deneyin.');
     } finally {
       setExporting(false);
+    }
+  }
+
+  async function handleCopyImage() {
+    if (!posterRef.current || !payload) return;
+    setExportError(null);
+    try {
+      const dataUrl = await toPng(posterRef.current, {
+        pixelRatio: 3,
+        cacheBust: true,
+        backgroundColor: palette.bg,
+      });
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      setCopiedImg(true);
+      window.setTimeout(() => setCopiedImg(false), 2200);
+    } catch {
+      setExportError(
+        lang === 'tr'
+          ? 'Tarayıcı panoya görsel kopyalamayı desteklemiyor; PNG indir butonunu kullanın.'
+          : 'Clipboard image copy not supported here; use Download PNG.'
+      );
     }
   }
 
@@ -475,11 +499,23 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
         </button>
 
         {payload && (
-          <div className="grid grid-cols-2 gap-2 pt-1">
+          <div className="grid grid-cols-3 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => void handleCopyImage()}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 py-2 text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+            >
+              {copiedImg ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={1.7} />
+              ) : (
+                <Copy className="h-3.5 w-3.5" strokeWidth={1.6} />
+              )}
+              {copiedImg ? (lang === 'tr' ? 'Kopyalandı' : 'Copied') : lang === 'tr' ? 'Kopyala' : 'Copy'}
+            </button>
             <button
               type="button"
               onClick={handleExportJson}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11.5px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 py-2 text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
             >
               <FileCode2 className="h-3.5 w-3.5" strokeWidth={1.6} />
               JSON
@@ -487,10 +523,10 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
             <button
               type="button"
               onClick={handleExportMarkdown}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11.5px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 py-2 text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
             >
               <FileText className="h-3.5 w-3.5" strokeWidth={1.6} />
-              Markdown (.md)
+              .MD
             </button>
           </div>
         )}

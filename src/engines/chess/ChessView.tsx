@@ -698,6 +698,84 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
           )}
           {activeTab === 'deep' && (
             <div key="chess-deep" className="animate-view-enter space-y-6">
+          {/* Personal Coach Rx (Actionable Elo Insights) */}
+          <section className="studio-card p-5">
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <h3 className="text-[14px] font-medium text-zinc-100">
+                {lang === 'tr' ? 'Kişisel Antrenör Reçetesi' : 'Personal Coach Prescription'}
+              </h3>
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-400">
+                ACTIONABLE RX
+              </span>
+            </div>
+            <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {(() => {
+                const tips: { title: string; body: string; tone: 'good' | 'warn' }[] = [];
+                const worstSlot = [...data.timeOfDay]
+                  .filter((s) => s.games >= 5)
+                  .sort((a, b) => a.winRate - b.winRate)[0];
+                if (worstSlot && worstSlot.winRate < 46) {
+                  tips.push({
+                    tone: 'warn',
+                    title: lang === 'tr' ? `${worstSlot.slot} (${worstSlot.hours}) Uyarısı` : `Avoid ${worstSlot.hours} Sessions`,
+                    body:
+                      lang === 'tr'
+                        ? `Bu saat diliminde kazanma oranın %${worstSlot.winRate.toFixed(0)} (${worstSlot.games} maç). Bu saatlerde dereceli maçları azaltmak Elo’nu korur.`
+                        : `Your win rate drops to ${worstSlot.winRate.toFixed(0)}% across ${worstSlot.games} games in this window.`,
+                  });
+                }
+                const timeoutLoss = data.lossAnatomy.find((a) => a.key === 'timeout');
+                if (timeoutLoss && timeoutLoss.percentage >= 25) {
+                  tips.push({
+                    tone: 'warn',
+                    title: lang === 'tr' ? 'Zaman Baskısı Alarmı' : 'Clock Pressure Alert',
+                    body:
+                      lang === 'tr'
+                        ? `Mağlubiyetlerinin %${timeoutLoss.percentage.toFixed(0)}’i süre bitiminden geliyor. Eklemeli (increment) zaman kontrolü dene.`
+                        : `${timeoutLoss.percentage.toFixed(0)}% of your losses come from timeouts. Consider playing with increment.`,
+                  });
+                }
+                if (data.worstOpenings[0]) {
+                  const op = data.worstOpenings[0];
+                  tips.push({
+                    tone: 'warn',
+                    title: lang === 'tr' ? `Açılış Açığı: ${op.name}` : `Opening Leak: ${op.name}`,
+                    body:
+                      lang === 'tr'
+                        ? `${op.eco} açılışında ${op.games} maçta %${op.lossRate.toFixed(0)} mağlubiyet oranın var. Alternatif varyant çalış.`
+                        : `${op.lossRate.toFixed(0)}% loss rate in ${op.games} games (${op.eco}). Review key lines or switch sidelines.`,
+                  });
+                }
+                if (data.bestOpenings[0]) {
+                  const op = data.bestOpenings[0];
+                  tips.push({
+                    tone: 'good',
+                    title: lang === 'tr' ? `En Güçlü Silahın: ${op.name}` : `Signature Weapon: ${op.name}`,
+                    body:
+                      lang === 'tr'
+                        ? `${op.eco} ile %${op.winRate.toFixed(0)} kazanma oranına sahipsin (${op.games} maç). Repertuvarını bunun üzerine kur.`
+                        : `${op.winRate.toFixed(0)}% win rate across ${op.games} games (${op.eco}). Keep steering games here.`,
+                  });
+                }
+                return tips.slice(0, 4).map((tip) => (
+                  <div key={tip.title} className="studio-subcard p-3.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          tip.tone === 'good' ? 'bg-emerald-400' : 'bg-rose-400'
+                        }`}
+                      />
+                      <span className="text-[12.5px] font-medium text-zinc-100">{tip.title}</span>
+                    </div>
+                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-zinc-400">
+                      {tip.body}
+                    </p>
+                  </div>
+                ));
+              })()}
+            </div>
+          </section>
+
           {/* 2.5 Opponent Elo Brackets & Game Length Phases */}
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="studio-card p-5">
