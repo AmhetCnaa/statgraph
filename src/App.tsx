@@ -3,9 +3,11 @@ import { Github, Instagram } from 'lucide-react';
 import { CommandPalette } from './components/CommandPalette';
 import { Header } from './components/Header';
 import { PosterStudio } from './components/PosterStudio';
+import { ProModal } from './components/ProModal';
 import { SideDrawer } from './components/SideDrawer';
 import { SplashScreen } from './components/SplashScreen';
 import { WrappedModal } from './components/WrappedModal';
+import { isProUnlocked } from './utils/pro';
 import { ChessView } from './engines/chess/ChessView';
 import type { ChessAnalysisResult } from './engines/chess/types';
 import { GitHubView } from './engines/github/GitHubView';
@@ -330,6 +332,8 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [wrappedOpen, setWrappedOpen] = useState(false);
+  const [proModalOpen, setProModalOpen] = useState(false);
+  const [isPro, setIsPro] = useState<boolean>(() => isProUnlocked());
   const [mobileView, setMobileView] = useState<'report' | 'poster'>('report');
   const [activeModule, setActiveModule] = useState<ModuleId>(initial.module);
   const [mousePos, setMousePos] = useState({ x: -600, y: -600 });
@@ -416,6 +420,14 @@ export default function App() {
         onOpenDrawer={() => setDrawerOpen(true)}
       />
 
+      <ProModal
+        open={proModalOpen}
+        lang={lang}
+        isPro={isPro}
+        onClose={() => setProModalOpen(false)}
+        onUnlocked={() => setIsPro(true)}
+      />
+
       <WrappedModal
         open={wrappedOpen}
         lang={lang}
@@ -433,7 +445,15 @@ export default function App() {
         onToggleLang={() => setLang((prev) => (prev === 'tr' ? 'en' : 'tr'))}
         onOpenDrawer={() => setDrawerOpen(true)}
         onOpenPalette={() => setPaletteOpen(true)}
-        onOpenWrapped={() => setWrappedOpen(true)}
+        onOpenWrapped={() => {
+          if (!isPro) {
+            setProModalOpen(true);
+            return;
+          }
+          setWrappedOpen(true);
+        }}
+        isPro={isPro}
+        onOpenPro={() => setProModalOpen(true)}
         mobileView={mobileView}
         onSelectMobileView={setMobileView}
       />
@@ -452,6 +472,8 @@ export default function App() {
                 onResult={setChessData}
                 lang={lang}
                 initialUsername={initial.module === 'chess' ? initial.user : undefined}
+                isPro={isPro}
+                onRequirePro={() => setProModalOpen(true)}
               />
             ) : activeModule === 'lichess' ? (
               <LichessView
@@ -512,7 +534,12 @@ export default function App() {
               mobileView === 'poster' ? 'animate-view-enter block' : 'hidden lg:block'
             }`}
           >
-            <PosterStudio payload={posterPayload} lang={lang} />
+            <PosterStudio
+              payload={posterPayload}
+              lang={lang}
+              isPro={isPro}
+              onRequirePro={() => setProModalOpen(true)}
+            />
           </div>
         </div>
       </main>

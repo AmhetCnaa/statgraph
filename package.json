@@ -1,12 +1,36 @@
 {
   "name": "statgraph-studio",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.5.0",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:exe": "npm run build && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.statgraph.desktop",
+    "productName": "STATGRAPH",
+    "directories": {
+      "output": "releases"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "STATGRAPH-Portable.exe"
+    }
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
@@ -27,6 +51,8 @@
     "@types/react": "^19.1.5",
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "tailwindcss": "^4.1.7",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"

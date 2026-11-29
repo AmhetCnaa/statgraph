@@ -12,6 +12,8 @@ import type {
 interface PosterStudioProps {
   payload: PosterPayload | null;
   lang: Lang;
+  isPro: boolean;
+  onRequirePro: () => void;
 }
 
 const FORMAT_OPTIONS: { id: PosterFormat; label: string; sub: string }[] = [
@@ -86,7 +88,7 @@ const THEME_STYLES: Record<
   },
 };
 
-export function PosterStudio({ payload, lang }: PosterStudioProps) {
+export function PosterStudio({ payload, lang, isPro, onRequirePro }: PosterStudioProps) {
   const t = COPY[lang].studio;
   const [format, setFormat] = useState<PosterFormat>('4:5');
   const [theme, setTheme] = useState<PosterTheme>('obsidian');
@@ -215,7 +217,13 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setFormat(opt.id)}
+                onClick={() => {
+                  if (opt.id === '9:16' && !isPro) {
+                    onRequirePro();
+                    return;
+                  }
+                  setFormat(opt.id);
+                }}
                 className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
                   format === opt.id
                     ? 'bg-zinc-100 text-zinc-950'
@@ -223,6 +231,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
                 }`}
               >
                 {opt.label} {opt.id === '4:5' ? t.poster : t.story}
+                {opt.id === '9:16' && !isPro ? ' 🔒' : ''}
               </button>
             ))}
           </div>
@@ -235,7 +244,13 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setTheme(opt.id)}
+                onClick={() => {
+                  if (opt.id !== 'obsidian' && !isPro) {
+                    onRequirePro();
+                    return;
+                  }
+                  setTheme(opt.id);
+                }}
                 className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-all ${
                   theme === opt.id
                     ? 'border-white/30 bg-white/10 text-zinc-100'
@@ -247,6 +262,7 @@ export function PosterStudio({ payload, lang }: PosterStudioProps) {
                   style={{ backgroundColor: opt.swatch }}
                 />
                 {opt.label}
+                {opt.id !== 'obsidian' && !isPro ? ' 🔒' : ''}
               </button>
             ))}
           </div>

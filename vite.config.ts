@@ -57,5 +57,6 @@ function letterboxdDevProxy(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), tailwindcss(), letterboxdDevProxy()],
 });

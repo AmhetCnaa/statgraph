@@ -13,6 +13,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
+import { ProLockCard } from '../../components/ProLockCard';
 import { COPY, trLabel, type Lang } from '../../i18n';
 import { getRecentProfiles, saveRecentProfile } from '../../utils/history';
 import { analyzeChessPlayer } from './chessEngine';
@@ -27,6 +28,8 @@ interface ChessViewProps {
   onResult: (result: ChessAnalysisResult) => void;
   lang: Lang;
   initialUsername?: string;
+  isPro: boolean;
+  onRequirePro: () => void;
 }
 
 const SAMPLE_PLAYERS = ['amhetcna', 'MagnusCarlsen', 'Hikaru'];
@@ -188,7 +191,7 @@ function SegmentedAnatomyBar({
   );
 }
 
-export function ChessView({ data, onResult, lang, initialUsername }: ChessViewProps) {
+export function ChessView({ data, onResult, lang, initialUsername, isPro, onRequirePro }: ChessViewProps) {
   const t = COPY[lang].chess;
   const [username, setUsername] = useState(data?.username ?? initialUsername ?? '');
   const [activeTab, setActiveTab] = useState<'overview' | 'deep' | 'records' | 'vs'>('overview');
@@ -199,9 +202,9 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
   const [recentUsers, setRecentUsers] = useState<string[]>(() => getRecentProfiles('chess'));
   const [sfQuality, setSfQuality] = useState<StockfishMoveQuality | null>(null);
 
-  // Background streaming Stockfish 19 analysis for last 10 games
+  // Background streaming Stockfish 19 analysis for last 10 games (Pro)
   useEffect(() => {
-    if (!data || data.recentPgns.length === 0) {
+    if (!isPro || !data || data.recentPgns.length === 0) {
       setSfQuality(null);
       return;
     }
@@ -212,7 +215,7 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
       controller.signal
     );
     return () => controller.abort();
-  }, [data]);
+  }, [data, isPro]);
 
   // VS Mode state
   const [vsInput, setVsInput] = useState('');
@@ -530,8 +533,23 @@ export function ChessView({ data, onResult, lang, initialUsername }: ChessViewPr
             )}
           </section>
 
-          {/* Live Streaming Stockfish 19 Move Quality (Last 10 Games) */}
-          {sfQuality && (
+          {/* Live Streaming Stockfish 19 Move Quality (Pro) */}
+          {!isPro ? (
+            <ProLockCard
+              title={
+                lang === 'tr'
+                  ? 'Stockfish 19 Canlı Hamle Kalitesi (Son 10 Oyun)'
+                  : 'Stockfish 19 Live Move Quality (Last 10 Games)'
+              }
+              description={
+                lang === 'tr'
+                  ? 'Harika (!!), Çok İyi (!), En İyi (★) ve Büyük Hata (??) sayılarını tarayıcıda gerçek Stockfish 19 ile hesapla.'
+                  : 'Compute real Brilliant (!!), Great (!), Best (★), and Blunder (??) counts locally with Stockfish 19.'
+              }
+              lang={lang}
+              onUpgrade={onRequirePro}
+            />
+          ) : sfQuality && (
             <section className="studio-card p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
                 <div className="flex items-center gap-2">

@@ -10,6 +10,8 @@ interface HeaderProps {
   onOpenDrawer: () => void;
   onOpenPalette: () => void;
   onOpenWrapped: () => void;
+  isPro: boolean;
+  onOpenPro: () => void;
   mobileView: 'report' | 'poster';
   onSelectMobileView: (view: 'report' | 'poster') => void;
 }
@@ -32,6 +34,8 @@ export function Header({
   onOpenDrawer,
   onOpenPalette,
   onOpenWrapped,
+  isPro,
+  onOpenPro,
   mobileView,
   onSelectMobileView,
 }: HeaderProps) {
@@ -93,6 +97,18 @@ export function Header({
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
+              onClick={onOpenPro}
+              className={`flex items-center gap-1 rounded-full border px-2.5 py-1.5 font-mono text-[10px] font-semibold transition-colors ${
+                isPro
+                  ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+                  : 'border-white/15 bg-white/[0.05] text-zinc-200 hover:border-white/30'
+              }`}
+            >
+              <Crown className="h-3 w-3" />
+              <span>{isPro ? 'PRO' : 'PRO · ₺99'}</span>
+            </button>
+            <button
+              type="button"
               onClick={onOpenWrapped}
               className="flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] font-medium text-emerald-300 transition-colors hover:bg-emerald-500/20"
             >
@@ -148,40 +164,44 @@ export function Header({
         </div>
       </header>
 
-      {/* Mobile Native-App Floating Bottom Dock */}
+      {/* Mobile Native-App Floating Bottom Dock (Smooth Horizontal Scroll + Fixed Poster) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-2 bottom-2.5 left-2 z-40 grid grid-cols-8 items-center gap-0.5 rounded-2xl border border-white/10 bg-[#111114]/92 p-1 backdrop-blur-xl md:hidden"
+        className="fixed right-3 bottom-3 left-3 z-40 flex items-center gap-1.5 rounded-2xl border border-white/10 bg-[#111114]/95 p-1.5 backdrop-blur-xl md:hidden"
       >
-        {MODULES.map((m) => {
-          const Icon = m.icon;
-          const active = mobileView === 'report' && activeModule === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => {
-                onSelectModule(m.id);
-                onSelectMobileView('report');
-              }}
-              className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[9.5px] font-medium transition-colors ${
-                active ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" strokeWidth={1.7} />
-              <span>{m.short}</span>
-            </button>
-          );
-        })}
+        <div className="flex flex-1 items-center gap-1 overflow-x-auto no-scrollbar">
+          {MODULES.map((m) => {
+            const Icon = m.icon;
+            const active = mobileView === 'report' && activeModule === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => {
+                  onSelectModule(m.id);
+                  onSelectMobileView('report');
+                }}
+                className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-medium transition-colors ${
+                  active ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
+                <span>{m.short}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="h-6 w-px shrink-0 bg-white/10" />
 
         <button
           type="button"
           onClick={() => onSelectMobileView(mobileView === 'poster' ? 'report' : 'poster')}
-          className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[9.5px] font-medium transition-colors ${
-            mobileView === 'poster' ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400'
+          className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-medium transition-colors ${
+            mobileView === 'poster' ? 'bg-emerald-400 text-zinc-950' : 'bg-white/[0.06] text-zinc-200'
           }`}
         >
-          <Layers className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <Layers className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
           <span>Poster</span>
         </button>
       </nav>
