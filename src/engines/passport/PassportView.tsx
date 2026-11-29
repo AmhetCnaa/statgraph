@@ -1,4 +1,6 @@
-import { Fingerprint, Sparkles } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { toPng } from 'html-to-image';
+import { Check, Download, Fingerprint, Sparkles } from 'lucide-react';
 import type { Lang } from '../../i18n';
 import type { ModuleId } from '../../types/studio';
 import type { ChessAnalysisResult } from '../chess/types';
@@ -256,6 +258,29 @@ export function PassportView({
   onLoadAllDemo,
 }: PassportViewProps) {
   const isTr = lang === 'tr';
+  const passportCardRef = useRef<HTMLDivElement>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
+  async function handleDownloadPassport() {
+    if (!passportCardRef.current) return;
+    setDownloading(true);
+    try {
+      const dataUrl = await toPng(passportCardRef.current, {
+        pixelRatio: 3,
+        cacheBust: true,
+        backgroundColor: '#09090B',
+      });
+      const link = document.createElement('a');
+      link.download = `statgraph-passport-${synthesis.overallIndex}.png`;
+      link.href = dataUrl;
+      link.click();
+      setDownloaded(true);
+      window.setTimeout(() => setDownloaded(false), 2400);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   const sources: { id: Exclude<ModuleId, 'passport'>; label: string }[] = [
     { id: 'chess', label: 'Chess.com' },
@@ -284,7 +309,7 @@ export function PassportView({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <div className="rounded-xl border border-white/[0.08] bg-[#09090B] px-3.5 py-2 text-center">
               <div className="font-mono text-[9.5px] text-zinc-500">INDEX</div>
               <div className="font-mono text-[20px] font-semibold leading-none text-zinc-100 tabular">
@@ -294,10 +319,33 @@ export function PassportView({
             <button
               type="button"
               onClick={onLoadAllDemo}
-              className="flex items-center gap-1.5 rounded-xl bg-zinc-100 px-4 py-2.5 text-[12.5px] font-medium text-zinc-950 transition-all hover:bg-white"
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[12px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
             >
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
-              {isTr ? 'Örnek Pasaport Doldur' : 'Fill Sample Passport'}
+              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.7} />
+              {isTr ? 'Örnek Doldur' : 'Fill Sample'}
+            </button>
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={() => void handleDownloadPassport()}
+              className="flex items-center gap-1.5 rounded-xl bg-zinc-100 px-4 py-2.5 text-[12.5px] font-medium text-zinc-950 transition-all hover:bg-white disabled:opacity-40"
+            >
+              {downloaded ? (
+                <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
+              ) : (
+                <Download className="h-3.5 w-3.5" strokeWidth={1.8} />
+              )}
+              {downloaded
+                ? isTr
+                  ? 'İndirildi (3×)'
+                  : 'Saved (3×)'
+                : downloading
+                  ? isTr
+                    ? 'Hazırlanıyor…'
+                    : 'Rendering…'
+                  : isTr
+                    ? 'Pasaportu İndir (PNG)'
+                    : 'Download Passport (PNG)'}
             </button>
           </div>
         </div>
@@ -333,42 +381,69 @@ export function PassportView({
         </div>
       </section>
 
-      {/* Radar + 5 Axes Breakdown */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="studio-card flex flex-col items-center justify-center p-6 lg:col-span-6">
-          <div className="mb-2 font-mono text-[10px] tracking-[0.12em] text-zinc-500">
-            {isTr ? '5-EKSENLİ ZİHİN RADARI' : '5-AXIS MIND RADAR'}
+      {/* Exportable Passport Card (Radar + 5 Axes Breakdown) */}
+      <div
+        ref={passportCardRef}
+        className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#09090B] p-5"
+      >
+        <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+          <div>
+            <span className="font-mono text-[9.5px] tracking-[0.14em] text-emerald-400">
+              STATGRAPH // DIGITAL PASSPORT
+            </span>
+            <div className="text-[18px] font-semibold text-zinc-100">
+              {synthesis.personaTitle}
+            </div>
           </div>
-          <PentagonRadar axes={synthesis.axes} />
+          <div className="text-right font-mono tabular">
+            <div className="text-[9.5px] text-zinc-500">INDEX</div>
+            <div className="text-[20px] font-semibold leading-none text-zinc-100">
+              {synthesis.overallIndex}/100
+            </div>
+          </div>
         </div>
 
-        <div className="studio-card p-6 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
-            <h3 className="text-[14px] font-medium text-zinc-100">
-              {isTr ? 'Çapraz Platform Skorları' : 'Cross-Platform Scores'}
-            </h3>
-            <span className="font-mono text-[10px] text-zinc-500">0–100</span>
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="studio-card flex flex-col items-center justify-center p-6 lg:col-span-6">
+            <div className="mb-2 font-mono text-[10px] tracking-[0.12em] text-zinc-500">
+              {isTr ? '5-EKSENLİ ZİHİN RADARI' : '5-AXIS MIND RADAR'}
+            </div>
+            <PentagonRadar axes={synthesis.axes} />
           </div>
-          <div className="mt-4 space-y-3.5">
-            {synthesis.axes.map((axis) => (
-              <div key={axis.key} className="space-y-1">
-                <div className="flex items-center justify-between text-[12.5px]">
-                  <span className="font-medium text-zinc-200">{axis.label}</span>
-                  <span className="font-mono text-[11px] text-zinc-400 tabular">
-                    {axis.detail} · <strong className="text-zinc-100">{axis.score}</strong>
-                  </span>
+
+          <div className="studio-card p-6 lg:col-span-6">
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <h3 className="text-[14px] font-medium text-zinc-100">
+                {isTr ? 'Çapraz Platform Skorları' : 'Cross-Platform Scores'}
+              </h3>
+              <span className="font-mono text-[10px] text-zinc-500">0–100</span>
+            </div>
+            <div className="mt-4 space-y-3.5">
+              {synthesis.axes.map((axis) => (
+                <div key={axis.key} className="space-y-1">
+                  <div className="flex items-center justify-between text-[12.5px]">
+                    <span className="font-medium text-zinc-200">{axis.label}</span>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular">
+                      {axis.detail} · <strong className="text-zinc-100">{axis.score}</strong>
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div
+                      className="h-full rounded-full bg-emerald-400"
+                      style={{ width: `${axis.score}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
-                  <div
-                    className="h-full rounded-full bg-emerald-400"
-                    style={{ width: `${axis.score}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
+        </section>
+
+        <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 font-mono text-[9.5px] text-zinc-500">
+          <span>{synthesis.connectedCount}/5 PLATFORMS SYNCED</span>
+          <span>STATGRAPH // DATA STUDIO</span>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
