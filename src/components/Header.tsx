@@ -1,4 +1,4 @@
-import { BookOpen, Code2, Crown, Film, Layers, Menu, Swords } from 'lucide-react';
+import { BookOpen, Code2, Crown, Film, Fingerprint, Layers, Menu, Swords } from 'lucide-react';
 import type { Lang } from '../i18n';
 import type { ModuleId } from '../types/studio';
 
@@ -19,6 +19,7 @@ const MODULES: { id: ModuleId; label: string; short: string; icon: typeof Swords
   { id: 'letterboxd', label: 'Letterboxd', short: 'Film', icon: Film },
   { id: 'goodreads', label: 'Goodreads', short: 'Kitap', icon: BookOpen },
   { id: 'github', label: 'GitHub', short: 'GitHub', icon: Code2 },
+  { id: 'passport', label: 'Passport', short: 'ID', icon: Fingerprint },
 ];
 
 export function Header({
@@ -55,15 +56,15 @@ export function Header({
             </div>
           </div>
 
-          {/* Desktop 5-Way Sliding Pill Module Switcher */}
+          {/* Desktop 6-Way Sliding Pill Module Switcher */}
           <nav
             aria-label="Modules"
-            className="relative hidden grid-cols-5 items-center rounded-full border border-white/[0.08] bg-[#111114] p-1 md:grid"
+            className="relative hidden grid-cols-6 items-center rounded-full border border-white/[0.08] bg-[#111114] p-1 md:grid"
           >
             <span
               aria-hidden="true"
               style={{ transform: `translateX(${activeIdx * 100}%)` }}
-              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(20%-1.6px)] rounded-full bg-zinc-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(16.666%-1.3px)] rounded-full bg-zinc-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
             />
             {MODULES.map((m) => {
               const Icon = m.icon;
@@ -136,10 +137,10 @@ export function Header({
         </div>
       </header>
 
-      {/* Mobile Native-App Floating Bottom Dock (6 compact items) */}
+      {/* Mobile Native-App Floating Bottom Dock */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-2.5 bottom-2.5 left-2.5 z-40 grid grid-cols-6 items-center gap-0.5 rounded-2xl border border-white/10 bg-[#111114]/92 p-1 backdrop-blur-xl md:hidden"
+        className="fixed right-2 bottom-2.5 left-2 z-40 grid grid-cols-7 items-center gap-0.5 rounded-2xl border border-white/10 bg-[#111114]/92 p-1 backdrop-blur-xl md:hidden"
       >
         {MODULES.map((m) => {
           const Icon = m.icon;

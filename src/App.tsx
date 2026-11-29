@@ -9,12 +9,19 @@ import { ChessView } from './engines/chess/ChessView';
 import type { ChessAnalysisResult } from './engines/chess/types';
 import { GitHubView } from './engines/github/GitHubView';
 import type { GitHubAnalysisResult } from './engines/github/types';
+import { getDemoGoodreadsAnalysis } from './engines/goodreads/goodreadsEngine';
 import { GoodreadsView } from './engines/goodreads/GoodreadsView';
 import type { GoodreadsAnalysisResult } from './engines/goodreads/types';
+import { getDemoLetterboxdAnalysis } from './engines/letterboxd/letterboxdEngine';
 import { LetterboxdView } from './engines/letterboxd/LetterboxdView';
 import type { LetterboxdAnalysisResult } from './engines/letterboxd/types';
 import { LichessView } from './engines/lichess/LichessView';
 import type { LichessAnalysisResult } from './engines/lichess/types';
+import {
+  computePassportSynthesis,
+  PassportView,
+  type PassportSynthesis,
+} from './engines/passport/PassportView';
 import { COPY, type Lang } from './i18n';
 import type { ModuleId, PosterPayload } from './types/studio';
 
@@ -250,6 +257,33 @@ function buildGoodreadsPoster(data: GoodreadsAnalysisResult): PosterPayload {
   };
 }
 
+function buildPassportPoster(s: PassportSynthesis): PosterPayload {
+  return {
+    module: 'passport',
+    eyebrow: 'STATGRAPH // DIGITAL PASSPORT',
+    title: s.personaTitle,
+    subtitle: `${s.connectedCount}/5 platforms synthesized`,
+    periodLabel: 'UNIFIED ID',
+    heroLabel: 'COMPOSITE INDEX',
+    heroValue: String(s.overallIndex),
+    heroMeta: `${s.connectedCount}/5 SYNCED`,
+    metrics: s.axes.slice(0, 3).map((a) => ({
+      label: a.label.toUpperCase(),
+      value: `${a.score}`,
+      sub: a.detail,
+    })),
+    barsTitle: '5-AXIS MIND RADAR',
+    bars: s.axes.map((a, idx) => ({
+      label: a.label,
+      value: a.score,
+      maxValue: 100,
+      displayValue: `${a.score}/100`,
+      accent: idx === 0,
+    })),
+    footnote: 'CROSS-PLATFORM DIGITAL IDENTITY',
+  };
+}
+
 export default function App() {
   const initial = useMemo(() => readInitialUrlParams(), []);
   const [showSplash, setShowSplash] = useState(!initial.user);
@@ -280,13 +314,27 @@ export default function App() {
 
   const t = COPY[lang];
 
+  const passportSynthesis = useMemo(
+    () =>
+      computePassportSynthesis(
+        chessData,
+        lichessData,
+        letterboxdData,
+        goodreadsData,
+        githubData,
+        lang
+      ),
+    [chessData, lichessData, letterboxdData, goodreadsData, githubData, lang]
+  );
+
   const posterPayload = useMemo<PosterPayload | null>(() => {
+    if (activeModule === 'passport') return buildPassportPoster(passportSynthesis);
     if (activeModule === 'chess') return chessData ? buildChessPoster(chessData) : null;
     if (activeModule === 'lichess') return lichessData ? buildLichessPoster(lichessData) : null;
     if (activeModule === 'letterboxd') return letterboxdData ? buildLetterboxdPoster(letterboxdData) : null;
     if (activeModule === 'goodreads') return goodreadsData ? buildGoodreadsPoster(goodreadsData) : null;
     return githubData ? buildGitHubPoster(githubData) : null;
-  }, [activeModule, chessData, lichessData, letterboxdData, goodreadsData, githubData]);
+  }, [activeModule, passportSynthesis, chessData, lichessData, letterboxdData, goodreadsData, githubData]);
 
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100">
@@ -354,6 +402,23 @@ export default function App() {
                 data={goodreadsData}
                 onResult={setGoodreadsData}
                 lang={lang}
+              />
+            ) : activeModule === 'passport' ? (
+              <PassportView
+                synthesis={passportSynthesis}
+                connected={{
+                  chess: Boolean(chessData),
+                  lichess: Boolean(lichessData),
+                  letterboxd: Boolean(letterboxdData),
+                  goodreads: Boolean(goodreadsData),
+                  github: Boolean(githubData),
+                }}
+                lang={lang}
+                onJumpModule={setActiveModule}
+                onLoadAllDemo={() => {
+                  if (!letterboxdData) setLetterboxdData(getDemoLetterboxdAnalysis());
+                  if (!goodreadsData) setGoodreadsData(getDemoGoodreadsAnalysis());
+                }}
               />
             ) : (
               <GitHubView

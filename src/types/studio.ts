@@ -1,4 +1,10 @@
-export type ModuleId = 'chess' | 'lichess' | 'letterboxd' | 'goodreads' | 'github';
+export type ModuleId =
+  | 'chess'
+  | 'lichess'
+  | 'letterboxd'
+  | 'goodreads'
+  | 'github'
+  | 'passport';
 
 export type PosterFormat = '9:16' | '4:5';
 
